@@ -43,7 +43,8 @@ module Parz
           w = Label.width(route.link.label)
           tries = candidates(route, w)
           open = tries.reject { |x, y| solid(Label.box(x, y, w)) }
-          x, y = open.find { |x, y, on| free?(route, Label.box(x, y, w), on) } || open.first || tries.first
+          free = open.select { |x, y, on| free?(route, Label.box(x, y, w), on) }
+          x, y = free.find { |x, y| apart?(Label.box(x, y, w)) } || free.first || open.first || tries.first
           box = Label.box(x, y, w)
           warn(route, box) if open.empty?
           @placed << Label.new(route, x, y, crossing(box).any?)
@@ -58,11 +59,10 @@ module Parz
           nil
         end
 
-        # Labels side by side read as one, so a free place also keeps its distance from the others.
-        def free?(route, box, on)
-          around = Geometry.grow(box, APART)
-          @placed.none? { Geometry.overlap?(around, it.bounds) } && (crossing(box) - (on ? [route] : [])).empty?
-        end
+        def free?(route, box, on) = (crossing(box) - (on ? [route] : [])).empty?
+
+        # Labels side by side would read as one.
+        def apart?(box) = @placed.none? { Geometry.overlap?(Geometry.grow(box, APART), it.bounds) }
 
         def crossing(box)
           @lines.filter_map do |route, points, bounds|
