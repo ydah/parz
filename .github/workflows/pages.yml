@@ -31,8 +31,7 @@ jobs:
           path: _site
 
   deploy:
-    # Pages is free only for public repositories.
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

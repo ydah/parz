@@ -17,8 +17,6 @@ concurrency:
 
 jobs:
   analyze:
-    # Code scanning is free only for public repositories.
-    if: ${{ !github.event.repository.private }}
     name: Analyze ${{ matrix.language }}
     runs-on: ubuntu-latest
     permissions:
