@@ -14,7 +14,8 @@ module Parz
       Part::Transitions => Table.method(:transitions),
       Part::Code => Code.method(:call),
       Part::Run => RunTrace.method(:call),
-      Part::Parse => ParseTrace.method(:call)
+      Part::Parse => ParseTrace.method(:call),
+      Part::Diagram => ->(part) { Diagram.new(part).call }
     }.freeze
     # Wide parts that get a row of their own.
     WIDE = [Part::Tape, Part::Queue, Part::Array, Part::List, Part::Run, Part::Parse].freeze

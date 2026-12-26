@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="308" viewBox="0 0 470 308" role="img" aria-label="Every state the NFA can be in after a">
+  <title>Every state the NFA can be in after a</title>
+  <rect x="0" y="0" width="470" height="308" fill="#FFFFFF"/>
+  <rect x="20" y="51.2" width="36" height="36" fill="#E9ECEF" stroke="#7B8794" stroke-width="1.5"/>
+  <text x="38" y="74.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#5A6775" text-anchor="middle">a</text>
+  <rect x="56" y="51.2" width="36" height="36" fill="#DCEBFF" stroke="#1D5FBF" stroke-width="3"/>
+  <text x="74" y="74.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#0B3D91" text-anchor="middle">b</text>
+  <path d="M74 46.2 L69.5 36.2 L78.5 36.2 Z" fill="#1D5FBF" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="74" y="31.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#0B3D91" text-anchor="middle">next</text>
+  <path d="M95.4 172.3 L163 145.9" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M168.6 143.7 L161.7 150.8 L158.8 143.2 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M95.4 189.7 L163 216.1" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M168.6 218.3 L158.8 218.8 L161.7 211.2 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M215 135 L279 135" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M285 135 L276 139.1 L276 131 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M331.4 143.7 L399 170.1" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M404.6 172.3 L394.8 172.8 L397.7 165.2 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M331.4 218.3 L399 191.9" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M404.6 189.7 L397.7 196.8 L394.8 189.2 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M431 204.7 L431 268 C431 274.6 425.6 280 419 280 L81 280 C74.4 280 69 274.6 69 268 L69 210.7" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M69 204.7 L73.1 213.7 L65 213.7 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M215 227 L279 227" fill="none" stroke="#1D5FBF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M285 227 L274 232 L274 222.1 Z" fill="#1D5FBF" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M20 181 L42 181" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M49 181 L40 185.1 L40 177 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="50" y="158" width="46" height="46" rx="23" fill="#DCEBFF" stroke="#1D5FBF" stroke-width="3"/>
+  <text x="73" y="185.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#0B3D91" text-anchor="middle">0</text>
+  <rect x="168" y="112" width="46" height="46" rx="23" fill="#DCEBFF" stroke="#1D5FBF" stroke-width="3"/>
+  <text x="191" y="139.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#0B3D91" text-anchor="middle">1</text>
+  <rect x="168" y="204" width="46" height="46" rx="23" fill="#DCEBFF" stroke="#1D5FBF" stroke-width="3"/>
+  <text x="191" y="231.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#0B3D91" text-anchor="middle">3</text>
+  <rect x="286" y="112" width="46" height="46" rx="23" fill="#DCEBFF" stroke="#1D5FBF" stroke-width="3"/>
+  <text x="309" y="139.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#0B3D91" text-anchor="middle">2</text>
+  <rect x="286" y="204" width="46" height="46" rx="23" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="309" y="231.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#1F2933" text-anchor="middle">4</text>
+  <rect x="404" y="158" width="46" height="46" rx="23" fill="#DCEBFF" stroke="#1D5FBF" stroke-width="3"/>
+  <rect x="408" y="162" width="38" height="38" rx="19" fill="none" stroke="#1D5FBF" stroke-width="1.5"/>
+  <text x="427" y="185.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#0B3D91" text-anchor="middle">5</text>
+  <text x="126.6" y="148.7" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="13" fill="#1F2933" text-anchor="middle">ε</text>
+  <text x="137.4" y="194.7" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="13" fill="#1F2933" text-anchor="middle">ε</text>
+  <text x="250" y="126.6" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="13" fill="#1F2933" text-anchor="middle">a</text>
+  <text x="250" y="218.6" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="13" fill="#0B3D91" text-anchor="middle">b</text>
+  <text x="373.4" y="148.7" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="13" fill="#1F2933" text-anchor="middle">ε</text>
+  <text x="362.6" y="194.7" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="13" fill="#1F2933" text-anchor="middle">ε</text>
+  <rect x="240.5" y="272" width="19" height="16" fill="#FFFFFF"/>
+  <text x="250" y="284.6" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="13" fill="#1F2933" text-anchor="middle">ε</text>
+</svg>
