@@ -15,8 +15,8 @@ module Parz
 
       def width(cell)
         [Theme::CELL_SIZE,
-         TextWidth.of(cell.text, Theme::CELL.size) + (Theme::CELL_PAD * 2),
-         TextWidth.of(cell.kind, Theme::INDEX.size) + 8].max
+         TextWidth.of(cell.text, Theme::CELL) + (Theme::CELL_PAD * 2),
+         TextWidth.of(cell.kind, Theme::INDEX) + 8].max
       end
 
       def height(cells) = Theme::CELL_SIZE + (cells.any?(&:kind) ? KIND_HEIGHT : 0)

@@ -20,7 +20,7 @@ class DslTest < Minitest::Test
     RUBY
     "an unknown keyword" => [:bad_argument, 1, "label:", 'figure("x", title: "t") { queue ["a"], head: 1 }'],
     "a missing keyword" => [:bad_argument, 1, "add title:", 'figure("x") { queue ["a"] }'],
-    "too many arguments" => [:bad_argument, 1, "write 1", 'figure("x", title: "t") { queue "a", "b" }'],
+    "too many arguments" => [:bad_argument, 1, "write queue items", 'figure("x", title: "t") { queue "a", "b" }'],
     "a misspelled command" => [:unknown_word, 1, "queue", 'figure("x", title: "t") { quue ["a"] }'],
     "a misspelled variable" => [:unknown_word, 2, "items", "items = %w[a]\nfigure(\"x\", title: \"t\") { queue itms }"],
     "a part outside figure" => [:unknown_word, 1, "inside figure", 'tape "abc"'],
@@ -28,6 +28,40 @@ class DslTest < Minitest::Test
     "nil items" => [:bad_value, 1, "string or an array", 'figure("x", title: "t") { stack nil }'],
     "an exception in the file" => [:bad_value, 1, "this line", 'Integer("x")'],
     "a missing library" => [:bad_value, 1, "this line", 'require "no/such/library"'],
+    "states joined by an arrow" => [:bad_argument, 3, "write edge from, to, on: ...", <<~RUBY],
+      automaton do
+        state :a, start: true
+        edge :a => :a, on: "x"
+      end
+    RUBY
+    "a range that goes down" => [:bad_value, 3, "a range such as", <<~RUBY],
+      automaton do
+        state :a, start: true
+        edge :a, :a, on: "9".."0"
+      end
+    RUBY
+    "a role on a label" => [:bad_value, 1, "a string", 'figure("x", title: "t") { tape "x", label: added("y") }'],
+    "a broken title" => [:bad_value, 1, "UTF-8", 'figure("x", title: "\\xFF") { tape "x" }'],
+    "a broken step title" => [:bad_value, 1, "UTF-8", 'figure("x", title: "t") { step("\\xFF") { tape "x" } }'],
+    "an object as an item" => [:bad_value, 1, "a string", 'figure("x", title: "t") { stack [Object.new] }'],
+    "an object as a tree" => [:bad_value, 1, "a string", 'figure("x", title: "t") { tree Object.new }'],
+    "a tree that contains itself" => [:bad_value, 2, "this line", <<~RUBY],
+      a = ["x"]
+      figure("x", title: "t") { tree(a << a) }
+    RUBY
+    "three items in one cell" => [:bad_value, 1, "one string", <<~RUBY],
+      figure("x", title: "t") { table { header("a") || row(%w[x y z]) } }
+    RUBY
+    "a line number" => [:bad_value, 1, "a part of the line", 'figure("x", title: "t") { code "a", at: 1 }'],
+    "a def used in figure" => [:unknown_word, 2, "tok = ->(x)", <<~RUBY],
+      def tok(x) = x
+      figure("x", title: "t") { tape tok("a") }
+    RUBY
+    "an automaton in figure" => [:unknown_word, 1, "outside figure", 'figure("x", title: "t") { automaton {} }'],
+    "a NameError without a name" => [:bad_value, 1, "this line", 'raise NameError, "boom"'],
+    "a NotImplementedError" => [:bad_value, 1, "this line", "raise NotImplementedError"],
+    "endless recursion" => [:bad_value, 1, "this line", "def a = a()\na"],
+    "exit" => [:bad_value, 1, "remove exit", "exit"],
     "a bad figure name" => [:bad_id, 1, "hyphens", 'figure("A b", title: "t") { tape "a" }'],
     "a repeated figure name" => [:dup_id, 2, "own name", <<~RUBY],
       figure("x", title: "t") { tape "a" }
@@ -95,6 +129,35 @@ class DslTest < Minitest::Test
       figure("b", title: "t") { tpe "x" }
     RUBY
     assert_equal %i[no_start unknown_word], result.errors.map(&:code)
+  end
+
+  def test_mistakes_in_the_arguments_of_figure_do_not_hide_later_ones
+    errors = read(<<~RUBY).errors
+      figure("a") { tape "a" }
+      figure("b", title: "t", width: 1) { tape "a" }
+      shift_reduce
+      figure("c", title: "t") { stak "a" }
+    RUBY
+    assert_equal([[1, :bad_argument], [2, :bad_argument], [3, :bad_argument], [4, :unknown_word]],
+                 errors.map { [it.line, it.code] })
+  end
+
+  def test_colors_in_the_message_of_a_syntax_error_do_not_hide_the_reason
+    plain = "a.rb:1: syntax error found (SyntaxError)\n> 1 | a b: 1 c: 2\n    |        ^ unexpected label\n"
+    [plain, plain.gsub("^", "\e[1;31m^\e[m")].each do |message|
+      error = Parz::Diagnosis.new(SyntaxError.new(message), "a.rb", binding).error
+      assert_equal [1, "Ruby cannot read this file: unexpected label"], [error.line, error.message]
+    end
+  end
+
+  def test_a_label_is_drawn_on_one_line
+    figure = read('figure("x", title: "a\\nb") { tape "x", label: "waiting\\n  for input" }').figures.first
+    assert_equal ["a b", "waiting for input"], [figure.title, figure.frames.first.parts.first.label]
+  end
+
+  def test_an_exclusive_range_shows_the_last_character_it_has
+    label = ->(on) { Parz::Dsl::AutomatonScope.build { state(:a, start: true) || edge(:a, :a, on:) }.edges.first.label }
+    assert_equal %w[a-d a-c a], ["a".."d", "a"..."d", "a"..."b"].map(&label)
   end
 
   def test_a_method_defined_in_one_file_does_not_leak_into_the_next

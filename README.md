@@ -53,7 +53,7 @@ parz build figures/lexer.rb   # write images/*.svg and print Markdown links
 | `parz guide` | Prints the guide to the DSL. |
 | `parz version` | Prints the version. |
 
-The exit status is 0 for success, 1 for mistakes or warnings, and 2 for wrong usage.
+The exit status is 0 for success, 1 for mistakes or for warnings from `check`, and 2 for wrong usage.
 
 A DSL file runs as Ruby, so build only files you trust, as with a Rakefile.
 

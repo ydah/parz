@@ -58,7 +58,7 @@ module Parz
 
       def names(set) = set.map(&:label).join(", ")
 
-      def state_width(set) = [TextWidth.of(names(set), Theme::STATE.size) + 26, SIZE].max
+      def state_width(set) = [TextWidth.of(names(set), Theme::STATE) + 26, SIZE].max
 
       def state(set, role, x, y)
         w = state_width(set)

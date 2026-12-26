@@ -11,17 +11,20 @@ module Parz
     def self.describe(on)
       case on
       when Symbol then EDGE_SYMBOLS.fetch(on)
-      when Range then "#{Cell.visible(on.begin)}-#{Cell.visible(on.end)}"
+      when Range then [on.begin, last(on)].uniq.map { Cell.visible(it) }.join("-")
       when Regexp then on.source
       when ::Array then on.map { describe(it) }.join(", ")
       else Cell.visible(on)
       end
     end
 
+    def self.last(range) = range.exclude_end? ? (range.end.ord - 1).chr(Encoding::UTF_8) : range.end
+    private_class_method :last
+
     def self.valid?(on)
       case on
       when Symbol then EDGE_SYMBOLS.key?(on)
-      when Range then [on.begin, on.end].all? { it.is_a?(String) && it.length == 1 }
+      when Range then [on.begin, on.end].all? { it.is_a?(String) && it.length == 1 } && on.cover?(on.begin)
       when ::Array then on.any? && on.all? { !it.is_a?(Symbol) && valid?(it) }
       when String then !on.empty?
       else on.is_a?(Regexp) || on.is_a?(Integer)

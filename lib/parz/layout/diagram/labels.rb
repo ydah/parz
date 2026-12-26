@@ -8,7 +8,7 @@ module Parz
       # A placed label. behind tells whether an arrow runs under it,
       # and problem is :overlap, :unclear when another arrow is as close as its own, or nil.
       Label = Data.define(:route, :x, :y, :behind, :problem) do
-        def self.width(text) = TextWidth.of(text, Theme::EDGE.size) + 6
+        def self.width(text) = TextWidth.of(text, Theme::EDGE) + 6
 
         def w = Label.width(route.link.label)
         def bounds = Label.box(x, y, w)
@@ -21,7 +21,7 @@ module Parz
         GAP = 5
         APART = 8
         # Farther from other arrows than GAP, so that the nearest arrow is the label's own.
-        CLEAR = 8
+        CLEAR = 6
         # Half the size of the square around the tip of an arrow that stays visible.
         TIP = 6
         FRACTIONS = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].freeze
@@ -45,9 +45,10 @@ module Parz
           w = Label.width(route.link.label)
           tries = candidates(route, w)
           open = tries.reject { |x, y| covers?(Label.box(x, y, w)) }
-          clear = open.select { |x, y, on| clear?(route, Label.box(x, y, w), on) }
-          x, y = clear.find { |x, y| apart?(Label.box(x, y, w)) } || clear.first || open.first || tries.first
-          problem = (open.empty? ? :overlap : :unclear) if clear.empty?
+          clear = open.lazy.select { |x, y, on| clear?(route, Label.box(x, y, w), on) }
+          best = clear.find { |x, y| apart?(Label.box(x, y, w)) } || clear.first
+          problem = open.empty? ? :overlap : :unclear unless best
+          x, y = best || open.first || tries.first
           @placed << Label.new(route, x, y, crossing(Label.box(x, y, w)).any?, problem)
         end
 
@@ -60,7 +61,7 @@ module Parz
         def clear?(route, box, on)
           return (crossing(box) - [route]).empty? if on
 
-          crossing(box).empty? && (crossing(Geometry.grow(box, CLEAR)) - [route]).empty?
+          !Geometry.crosses?(route.points, box) && (crossing(Geometry.grow(box, CLEAR)) - [route]).empty?
         end
 
         # Labels side by side would read as one.

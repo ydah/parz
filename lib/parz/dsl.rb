@@ -44,7 +44,7 @@ module Parz
         end
 
         pointers.each { |name, index| check_pointer(name, index, cells.size) }
-        add(Part::Array.new(cells, pointers.dup.freeze, label))
+        add(Part::Array.new(cells, pointers.transform_keys { Parz.line(it) }.freeze, label))
       end
 
       def diagram(definition, read: nil, rest: nil, label: nil)
@@ -82,7 +82,7 @@ module Parz
 
       def code(source, at: nil, label: nil)
         unless source.is_a?(String) && !source.strip.empty?
-          raise Error.new(:bad_value, "code cannot be #{source.inspect}", "write the source code as a string")
+          raise Error.new(:bad_value, "code cannot be #{Parz.excerpt(source)}", "write the source code as a string")
         end
 
         lines = Line.list(source)
@@ -92,7 +92,7 @@ module Parz
       private
 
       def add(part)
-        @parts << part
+        @parts << part.with(label: part.label && Parz.line(part.label))
         nil
       end
 
@@ -107,7 +107,8 @@ module Parz
       def automaton_of(value)
         return value if checked(value).is_a?(Automaton)
 
-        raise Error.new(:bad_value, "#{value.inspect} is not an automaton", "pass the result of automaton do ... end")
+        raise Error.new(:bad_value, "#{Parz.excerpt(value)} is not an automaton",
+                        "pass the result of automaton do ... end")
       end
 
       # The states after read:, the transitions the first item of rest: takes, and the tape.
@@ -130,6 +131,11 @@ module Parz
       end
 
       def line_at(lines, at)
+        unless at.is_a?(String)
+          raise Error.new(:bad_value, "at: cannot be #{Parz.excerpt(at)}",
+                          "write a part of the line as a string, such as at: \"left = term\"")
+        end
+
         found = lines.each_index.select { lines[it].text.include?(at) }
         return found.first if found.one?
 
@@ -221,7 +227,8 @@ module Parz
       end
 
       def step(title, &)
-        @frames << Frame.new(title.to_s, StepScope.parts("step \"#{title}\"", &))
+        title = Parz.line(title)
+        @frames << Frame.new(title, StepScope.parts("step \"#{title}\"", &))
         nil
       end
 
@@ -251,18 +258,18 @@ module Parz
           raise Error.new(:dup_state, "state #{name.inspect} is declared twice", "declare each state once")
         end
 
-        @states << State.new(name, label ? label.to_s : Cell.visible(name), start, accept)
+        @states << State.new(name, label ? Parz.line(label) : Cell.visible(name), start, accept)
         nil
       end
 
       def edge(from, to, on:, label: nil)
         [from, to].each { check_state(it) }
         unless Edge.valid?(on)
-          raise Error.new(:bad_value, "on: cannot be #{on.inspect}",
-                          "use a string, a range of characters, a regexp, an array of these, :eps, :any, or :else")
+          raise Error.new(:bad_value, "on: cannot be #{Parz.excerpt(on)}",
+                          "use a string, a range such as \"a\"..\"z\", a regexp, an array, :eps, :any, or :else")
         end
 
-        @edges << Edge.new(from, to, on, label ? label.to_s : Edge.describe(on))
+        @edges << Edge.new(from, to, on, label ? Parz.line(label) : Edge.describe(on))
         nil
       end
 
@@ -350,34 +357,43 @@ module Parz
       end
 
       def mismatch(rule)
-        stack = current.stack.map { it.cell.value }.join(" ")
+        stack = current.stack.map { Cell.visible(it.cell.value) }.join(" ")
         Error.new(:reduce_mismatch, "the top of the stack does not match #{rule.inspect}",
                   stack.empty? ? "the stack is empty" : "the stack is #{stack}, with the top on the right")
       end
     end
 
-    # The top level of a DSL file.
-    class Root
+    # The commands at the top level of a DSL file.
+    class FileScope
       include Roles
 
       def initialize(reader)
         @reader = reader
       end
 
+      def automaton(&) = AutomatonScope.build(&)
+      def shift_reduce(tokens, &) = ShiftReduceScope.build(tokens, &)
+
+      def figure(id, title:, &)
+        @reader.add(id.to_s) do |line|
+          Figure.new(id.to_s, Parz.line(title), FigureScope.parts("the figure", &), line)
+        end
+      end
+    end
+
+    # Runs each command so that a mistake, even in its arguments, does not end the file.
+    class Root < FileScope
       # Evaluates in this object's singleton class, so a def in one DSL file does not leak into another.
       def scope = instance_eval { binding }
 
-      def automaton(&) = @reader.define { AutomatonScope.build(&) }
-      def shift_reduce(tokens, &) = @reader.define { ShiftReduceScope.build(tokens, &) }
-
-      def figure(id, title:, &)
-        @reader.figure(id) { |line| Figure.new(id.to_s, title.to_s, FigureScope.parts("the figure", &), line) }
-      end
+      def automaton(...) = @reader.define { super(...) }
+      def shift_reduce(...) = @reader.define { super(...) }
+      def figure(...) = @reader.define { super(...) }
     end
 
     # The scopes by the command that opens them.
     SCOPES = {
-      "file" => Root, "figure" => FigureScope, "step" => StepScope, "table" => TableScope,
+      "file" => FileScope, "figure" => FigureScope, "step" => StepScope, "table" => TableScope,
       "automaton" => AutomatonScope, "shift_reduce" => ShiftReduceScope
     }.freeze
   end

@@ -5,7 +5,8 @@ require "json"
 require "optparse"
 
 module Parz
-  # The parz command. run returns the exit status: 0 for success, 1 for mistakes in the DSL, 2 for wrong usage.
+  # The parz command. run returns the exit status: 0 for success, 1 for mistakes in the DSL or
+  # warnings from check, 2 for wrong usage.
   class CLI
     USAGE = <<~TEXT
       Usage: parz COMMAND
@@ -25,7 +26,8 @@ module Parz
     end
 
     def run(argv)
-      command, *args = argv
+      command, *args = argv.map { utf8(it) }
+      command = "help" if args.intersect?(%w[-h --help])
       case command
       when "build" then build(args)
       when "check" then check(args)
@@ -43,6 +45,9 @@ module Parz
     end
 
     private
+
+    # Ruby labels arguments with the locale, which is US-ASCII when LC_ALL is C.
+    def utf8(argument) = argument.ascii_only? ? argument : argument.dup.force_encoding(Encoding::UTF_8)
 
     def print_text(text)
       @out.puts text
@@ -74,7 +79,9 @@ module Parz
     end
 
     def parse(args, &)
-      files = OptionParser.new(&).parse(args)
+      options = OptionParser.new(&)
+      options.on("--version") { raise UsageError, "write parz version" }
+      files = options.parse(args)
       raise UsageError, "no files given" if files.empty?
 
       missing = files.reject { File.file?(it) }
@@ -122,7 +129,8 @@ module Parz
 
     def link(figures, paths)
       figures.zip(paths) do |(_, figure), path|
-        @out.puts "![#{figure.title.tr("\n", " ").gsub(/[\[\]\\]/) { "\\#{it}" }}](#{path})"
+        path = "<#{path}>" if path.match?(/[\s()]/)
+        @out.puts "![#{figure.title.gsub(/[\[\]\\]/) { "\\#{it}" }}](#{path})"
       end
       0
     end

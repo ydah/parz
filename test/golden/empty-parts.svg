@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="269" height="307" viewBox="0 0 269 307" role="img" aria-label="Empty data structures">
+<svg xmlns="http://www.w3.org/2000/svg" width="274" height="307" viewBox="0 0 274 307" role="img" aria-label="Empty data structures">
   <title>Empty data structures</title>
-  <rect x="0" y="0" width="269" height="307" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="274" height="307" fill="#FFFFFF"/>
   <text x="20" y="31.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#5A6775">Stack</text>
   <path d="M20 44 L20 98 L124 98 L124 44" fill="none" stroke="#52606D" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
   <text x="72" y="76.2" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" fill="#5A6775" text-anchor="middle">empty</text>
@@ -9,9 +9,9 @@
   <path d="M104 153.2 L85 153.2" fill="none" stroke="#5A6775" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
   <path d="M78 153.2 L87 149.2 L87 157.3 Z" fill="#5A6775" stroke-linejoin="round" stroke-linecap="round"/>
   <text x="20" y="157.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" fill="#5A6775">dequeue</text>
-  <path d="M191 153.2 L172 153.2" fill="none" stroke="#5A6775" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-  <path d="M165 153.2 L174 149.2 L174 157.3 Z" fill="#5A6775" stroke-linejoin="round" stroke-linecap="round"/>
-  <text x="197" y="157.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" fill="#5A6775">enqueue</text>
+  <path d="M196 153.2 L177 153.2" fill="none" stroke="#5A6775" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M170 153.2 L179 149.2 L179 157.3 Z" fill="#5A6775" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="202" y="157.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" fill="#5A6775">enqueue</text>
   <text x="20" y="196.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#5A6775">Array</text>
   <text x="20" y="220.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" fill="#5A6775">empty</text>
   <text x="20" y="259.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#5A6775">Linked list</text>

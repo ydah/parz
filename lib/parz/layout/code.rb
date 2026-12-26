@@ -10,7 +10,7 @@ module Parz
       module_function
 
       def call(part)
-        w = TEXT_X + part.lines.map { TextWidth.of(it.text, Theme::CODE.size) }.max + 20
+        w = TEXT_X + part.lines.map { TextWidth.of(it.text, Theme::CODE) }.max + 20
         panel = Rect.new(x: 0, y: 0, w:, h: (part.lines.size * ROW) + (PAD * 2), rx: 6,
                          fill: Theme::PANEL, stroke: Theme::RULE, width: 1)
         rows = part.lines.each_with_index.flat_map do |line, i|
@@ -35,7 +35,7 @@ module Parz
       def note(line, y, w)
         return [] unless line.note
 
-        from = TEXT_X + TextWidth.of(line.text, Theme::CODE.size) + 10
+        from = TEXT_X + TextWidth.of(line.text, Theme::CODE) + 10
         [Cells.line([from, y], [w + 24, y], width: 1, dash: "2 3"),
          Text.new(x: w + 32, y:, text: line.note, font: Theme::NOTE, anchor: :start)]
       end

@@ -22,8 +22,9 @@ class SvgTest < Minitest::Test
   end
 
   def test_width_estimates_count_wide_characters_as_one_em
-    assert_equal 20, Parz::TextWidth.of("\u{3042}\u{4E00}", 10)
-    assert_equal 13, Parz::TextWidth.of("ab", 10)
+    mono = Parz::Theme::CELL.with(size: 10)
+    assert_equal 20, Parz::TextWidth.of("\u{3042}\u{4E00}", mono)
+    assert_equal 13, Parz::TextWidth.of("ab", mono)
   end
 
   private

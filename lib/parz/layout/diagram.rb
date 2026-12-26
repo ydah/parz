@@ -84,7 +84,7 @@ module Parz
 
       # Circles when every label is short, otherwise rounded rectangles for all, so the shapes are never mixed.
       def state_widths
-        texts = @states.transform_values { TextWidth.of(it.label, Theme::STATE.size) }
+        texts = @states.transform_values { TextWidth.of(it.label, Theme::STATE) }
         return texts.transform_values { Theme::STATE_RADIUS * 2 } if texts.values.max <= ROUND_LIMIT
 
         texts.transform_values { [it + 28, MIN_WIDTH].max }

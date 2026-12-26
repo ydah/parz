@@ -29,6 +29,17 @@ class LintTest < Minitest::Test
     assert_equal [:too_wide], Parz::Lint.call(box).map(&:code)
   end
 
+  def test_no_warning_for_a_badge_next_to_a_colored_cell
+    figure = Parz::Dsl::FigureScope.parts("the figure") do
+      table { header("a", "b") || row(removed("s3"), error("r1")) }
+    end
+    assert_empty Parz::Lint.call(Parz::Layout.call(Parz::Figure.new("x", "t", figure, 1)))
+  end
+
+  def test_no_text_runs_off_in_capitals
+    assert_operator Parz::TextWidth.of("SHIFT NUM, THEN REDUCE BY FACTOR", Parz::Theme::HEADING), :>=, 14 * 32 * 0.671
+  end
+
   private
 
   def codes(*shapes) = Parz::Lint.call(Parz::Box.new(200, 40, shapes)).map(&:code)

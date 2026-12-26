@@ -15,7 +15,7 @@ module Parz
     def move(dx, dy) = with(x: x + dx, y: y + dy)
 
     def bounds
-      w = TextWidth.of(text, font.size)
+      w = TextWidth.of(text, font)
       left = { start: x, middle: x - (w / 2.0), end: x - w }.fetch(anchor)
       half = font.size * 0.6
       [left, y - half, left + w, y + half]

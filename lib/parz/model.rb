@@ -1,6 +1,28 @@
 # frozen_string_literal: true
 
 module Parz
+  # The text of a value the author wrote. Other objects are refused, because their text says nothing to a reader.
+  def self.plain(value)
+    case value
+    when String, Symbol, Numeric, true, false
+      text = value.to_s.encode(Encoding::UTF_8)
+      return text if text.valid_encoding?
+
+      raise Error.new(:bad_value, "#{excerpt(value)} is not valid UTF-8", "save the text as UTF-8")
+    else
+      raise Error.new(:bad_value, "#{excerpt(value)} cannot be drawn as text", "write a string, a symbol, or a number")
+    end
+  end
+
+  # The text of a title, label, or name, which has one line.
+  def self.line(value) = plain(value).gsub(/\s*[\r\n]+\s*/, " ").strip
+
+  # A value as error messages show it.
+  def self.excerpt(value)
+    text = value.inspect
+    text.length > 60 || text.start_with?("#<") ? "an object of #{value.class}" : text
+  end
+
   # A value wrapped by a role command such as current("2").
   Marked = Data.define(:value, :role)
 
@@ -10,17 +32,14 @@ module Parz
       case item
       when Marked then from(item.value).with(role: item.role)
       when ::Array then token(item)
-      when nil, Hash
-        raise Error.new(:bad_value, "#{item.inspect} cannot be drawn as a cell",
-                        "write a string or a [kind, text] pair")
       else new(visible(item), nil, nil, item.to_s)
       end
     end
 
     def self.token(pair)
-      unless pair.size == 2 && pair.all? { it.is_a?(String) || it.is_a?(Symbol) || it.is_a?(Numeric) }
-        raise Error.new(:bad_value, "#{pair.inspect} cannot be drawn as a cell",
-                        "write a [kind, text] pair such as [:NUM, \"20\"]")
+      unless pair.size == 2 && pair.none?(::Array)
+        raise Error.new(:bad_value, "#{Parz.excerpt(pair)} cannot be drawn as one cell",
+                        "write one string, or a [kind, text] pair such as [:NUM, \"20\"]")
       end
 
       kind, text = pair
@@ -33,12 +52,13 @@ module Parz
       when Marked then list(items.value).map { it.with(role: items.role) }
       when String then items.chars.map { from(it) }
       when ::Array then items.map { from(it) }
-      else raise Error.new(:bad_value, "#{items.inspect} is not a sequence of items", "write a string or an array")
+      else raise Error.new(:bad_value, "#{Parz.excerpt(items)} is not a sequence of items",
+                           "write a string or an array")
       end
     end
 
     def self.visible(value)
-      text = value.to_s
+      text = Parz.plain(value)
       text = text.tr(" ", "␣") if text.match?(/\A +\z/)
       text.gsub(/[[:cntrl:]]/) { it.dump[1..-2] }
     end

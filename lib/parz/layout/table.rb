@@ -18,11 +18,14 @@ module Parz
         shapes = rows.each_with_index.flat_map do |cells, i|
           cells.each_with_index.flat_map { |cell, j| cell(cell, lefts[j], i * ROW, widths[j], header: i.zero?) }
         end
+        badges = rows.each_with_index.flat_map do |cells, i|
+          cells.each_with_index.flat_map { |cell, j| Cells.badge(cell&.role, lefts[j + 1] - 3, (i * ROW) + 4) }
+        end
         Box.new(w, rows.size * ROW,
-                [Rect.new(x: 0, y: 0, w:, h: ROW, fill: Theme::PANEL), *rules(rows.size, w), *shapes])
+                [Rect.new(x: 0, y: 0, w:, h: ROW, fill: Theme::PANEL), *rules(rows.size, w), *shapes, *badges])
       end
 
-      def width(cell) = cell ? [TextWidth.of(text(cell), Theme::STATE.size) + (PAD * 2), MIN_WIDTH].max : MIN_WIDTH
+      def width(cell) = cell ? [TextWidth.of(text(cell), Theme::STATE) + (PAD * 2), MIN_WIDTH].max : MIN_WIDTH
 
       def text(cell) = [cell.kind, cell.text].compact.join(" ")
 
@@ -41,8 +44,7 @@ module Parz
         label = Text.new(**middle, text: text(cell), font:)
         return [label] unless cell.role
 
-        [Cells.frame(cell.role, x + 1.5, y + 1.5, w - 3, ROW - 3, rx: 4), label,
-         *Cells.badge(cell.role, x + w - 3, y + 4)]
+        [Cells.frame(cell.role, x + 1.5, y + 1.5, w - 3, ROW - 3, rx: 4), label]
       end
 
       def transitions(part)

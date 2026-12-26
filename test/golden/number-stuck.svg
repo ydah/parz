@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="508" height="84" viewBox="0 0 508 84" role="img" aria-label="Input with no transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="505" height="84" viewBox="0 0 505 84" role="img" aria-label="Input with no transition">
   <title>Input with no transition</title>
-  <rect x="0" y="0" width="508" height="84" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="505" height="84" fill="#FFFFFF"/>
   <rect x="20" y="27.2" width="44" height="36" rx="18" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
   <text x="42" y="50.1" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#1F2933" text-anchor="middle">q0</text>
   <path d="M64 45.2 L78 45.2" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>

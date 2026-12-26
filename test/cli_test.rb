@@ -87,6 +87,27 @@ class CliTest < Minitest::Test
     end
   end
 
+  def test_help_in_a_command
+    status, out, = parz("build", "--help")
+    assert_equal 0, status
+    assert_includes out, "build FILE..."
+  end
+
+  def test_build_prints_a_link_that_works_when_the_path_has_spaces
+    in_dir("a.rb" => GOOD) do
+      assert_equal "![A \\[good\\] one](<my images (1)/good.svg>)\n", parz("build", "a.rb", "-o", "my images (1)")[1]
+    end
+  end
+
+  def test_names_that_are_not_ascii_work_in_the_c_locale
+    dir = "\u{56F3}"
+    in_dir("#{dir}.rb" => GOOD.sub("one", dir)) do
+      args = ["build", "#{dir}.rb", "-o", dir].map { it.dup.force_encoding(Encoding::US_ASCII) }
+      assert_equal "![A \\[good\\] #{dir}](#{dir}/good.svg)\n", parz(*args)[1]
+      assert_equal 0, parz("check", "--json", args[1]).first
+    end
+  end
+
   def test_version
     assert_equal [0, "#{Parz::VERSION}\n", ""], parz("version")
   end

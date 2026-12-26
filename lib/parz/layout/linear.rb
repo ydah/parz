@@ -24,7 +24,7 @@ module Parz
         done = part.position == part.cells.size
         x = done ? row.w : row.centers[part.position]
         text = done ? "end" : "next"
-        half = TextWidth.of(text, Theme::READ_HEAD.size) / 2.0
+        half = TextWidth.of(text, Theme::READ_HEAD) / 2.0
         [Cells.pointer(x, -5, 1), Text.new(x: [x, half].max, y: -ABOVE, text:, font: Theme::READ_HEAD)]
       end
 
@@ -47,8 +47,8 @@ module Parz
       end
 
       def stack_width(cell)
-        kind = cell.kind ? TextWidth.of(cell.kind, Theme::INDEX.size) + 8 : 0
-        TextWidth.of(cell.text, Theme::CELL.size) + kind + (Theme::CELL_PAD * 2)
+        kind = cell.kind ? TextWidth.of(cell.kind, Theme::INDEX) + 8 : 0
+        TextWidth.of(cell.text, Theme::CELL) + kind + (Theme::CELL_PAD * 2)
       end
 
       # There is no room for the kind below the cell, so it goes to the left of the text.
@@ -70,7 +70,7 @@ module Parz
       def queue(part)
         out = "dequeue"
         muted = Theme::MUTED
-        left = TextWidth.of(out, Theme::CAPTION.size) + 38
+        left = TextWidth.of(out, Theme::CAPTION) + 38
         row = Cells.row(part.cells, x: left)
         blank = part.cells.empty? ? empty(left + 6) : []
         right = blank.empty? ? left + row.w : blank.first.bounds[2] + 6

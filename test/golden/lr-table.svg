@@ -18,7 +18,7 @@
   <text x="119" y="109.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#CBD2D9" text-anchor="middle">–</text>
   <rect x="148.5" y="89.5" width="68" height="31" rx="4" fill="#FDE3E1" stroke="#B42318" stroke-width="3"/>
   <text x="182.5" y="109.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#7A1A12" text-anchor="middle">s3/r1</text>
+  <text x="246" y="109.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#1F2933" text-anchor="middle">r1</text>
   <rect x="208" y="85" width="14" height="14" rx="7" fill="#B42318"/>
   <text x="215" y="96.2" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">!</text>
-  <text x="246" y="109.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#1F2933" text-anchor="middle">r1</text>
 </svg>

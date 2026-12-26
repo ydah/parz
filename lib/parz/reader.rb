@@ -7,7 +7,7 @@ module Parz
 
     # ids maps the figure names used so far to where they are. Share it to find duplicates across files.
     def initialize(path, ids = {})
-      @path = path
+      @path = path.to_s
       @ids = ids
       @figures = []
       @errors = []
@@ -19,16 +19,15 @@ module Parz
       Result.new(@figures.freeze, @errors.freeze)
     end
 
-    def figure(id)
-      guard do
-        line = caller_locations.find { it.path == @path }.lineno
-        register(id.to_s, line)
-        @figures << yield(line)
-      end
+    # Registers a figure and builds it. The block gets the line of the DSL file that defines it.
+    def add(id)
+      line = caller_locations.find { it.path == @path }.lineno
+      register(id, line)
+      @figures << yield(line)
       nil
     end
 
-    # Runs a definition. After a mistake the file goes on with BROKEN, so that later figures are checked too.
+    # Runs a command of the file. After a mistake the file goes on with BROKEN, so that later figures are checked too.
     def define = guard { return yield } || Dsl::BROKEN
 
     private
@@ -38,8 +37,8 @@ module Parz
       yield
     rescue Dsl::Skipped
       nil
-    rescue StandardError, SyntaxError, LoadError => e
-      @errors << Diagnosis.new(e, @path, @scope.local_variables).error
+    rescue StandardError, ScriptError, SystemStackError, SystemExit => e
+      @errors << Diagnosis.new(e, @path, @scope).error
       nil
     end
 
