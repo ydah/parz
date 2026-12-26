@@ -61,9 +61,15 @@ module Parz
     # pointers is { name => index }.
     Array = Data.define(:cells, :pointers, :label)
     List = Data.define(:cells, :label)
+    # current is the states the automaton is in, and taken the transitions the next item uses.
+    # tape is nil unless the author gave a read position.
+    Diagram = Data.define(:automaton, :current, :taken, :tape, :label)
+    Transitions = Data.define(:automaton, :current, :taken, :label)
+    Run = Data.define(:automaton, :cells, :label)
 
     NAMES = {
-      Tape => "Input", Stack => "Stack", Queue => "Queue", Array => "Array", List => "Linked list"
+      Tape => "Input", Stack => "Stack", Queue => "Queue", Array => "Array", List => "Linked list",
+      Diagram => "State diagram", Transitions => "Transition table", Run => "Trace"
     }.freeze
 
     def self.name_of(part) = part.label || NAMES.fetch(part.class)
