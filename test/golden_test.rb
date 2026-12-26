@@ -19,7 +19,8 @@ class GoldenTest < Minitest::Test
 
   def compare(figure)
     warnings = Parz::Lint.call(Parz::Layout.call(figure))
-    assert_equal EXPECTED_WARNINGS.fetch(figure.id, []), warnings.map(&:code), "#{figure.id}: #{warnings.map(&:message)}"
+    assert_equal EXPECTED_WARNINGS.fetch(figure.id, []), warnings.map(&:code),
+                 "#{figure.id}: #{warnings.map(&:message)}"
     svg = Parz.render(figure)
     path = File.join(__dir__, "golden/#{figure.id}.svg")
     File.write(path, svg) if ENV["UPDATE_GOLDEN"]
