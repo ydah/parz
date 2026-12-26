@@ -16,11 +16,14 @@ jobs:
       id-token: write
     environment: release
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@c04864c8440636611d91260c6d4f607989d5d39e # v1.351.0
         with:
-          bundler-cache: true
-          ruby-version: ruby
-      - uses: rubygems/release-gem@v1
+          ruby-version: '4.0'
+      - run: bundle install
+      - run: bundle exec rake
+      - uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0
+        with:
+          owner: '112159' # The RubyGems.org account that owns the gem. The first release needs it.

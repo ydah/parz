@@ -1,0 +1,28 @@
+name: Bug report
+description: Report unexpected behavior
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what you expected and what happened instead. Attach the image if a figure looks wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: DSL file
+      description: Include the smallest file that shows the problem.
+      render: ruby
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of parz check
+      render: text
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the output of `parz version` and `ruby -v`.
