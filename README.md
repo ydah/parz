@@ -1,5 +1,7 @@
 # parz
 
+[Documentation](https://ydah.github.io/parz/) · [Reference](https://ydah.github.io/parz/reference/) · [Examples](examples/README.md)
+
 parz draws the figures that articles about lexers, parsers, automata, and data structures need. You describe what to show in a short Ruby DSL, and parz writes an SVG file.
 
 The DSL has no way to set colors, sizes, or positions. The same file always gives the same bytes, and figures look alike no matter who, or which AI assistant, wrote them.
@@ -23,7 +25,7 @@ figure "number-now", title: "After reading 3." do
 end
 ```
 
-![A state diagram with the state dot and its next transition highlighted](test/golden/number-now.svg)
+![A state diagram with the state dot and its next transition highlighted](examples/images/lexer-now.svg)
 
 parz works out the current state and the next transition from the definition. The same definition also gives a transition table and a trace.
 
@@ -70,9 +72,9 @@ A DSL file runs as Ruby, so build only files you trust, as with a Rakefile.
 | `code` | Code with notes and a current line |
 | `step` | Any of the above, moment by moment |
 
-![Each action of a shift-reduce parse with the stack and the remaining input](test/golden/lr-trace.svg)
+![The input, the current line of code, and the call stack of a recursive descent parser](examples/images/descent-steps.svg)
 
-[The guide](lib/parz/guide.md) has an example of every command.
+The [reference](https://ydah.github.io/parz/reference/) covers every command, and [`examples/`](examples/README.md) has complete files with their images.
 
 ## Using parz with an AI assistant
 
@@ -96,9 +98,7 @@ svg = Parz.render(result.figures.first)
 
 ## Development
 
-Run `bundle install`, then `bundle exec rake` to run the tests and RuboCop.
-
-`test/golden/` holds the SVG file of every figure in `test/figures/`. After changing how figures look on purpose, run `UPDATE_GOLDEN=1 bundle exec rake test` and review the difference.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
