@@ -16,14 +16,14 @@ You write only the DSL. Do not write SVG. parz decides colors, sizes, and positi
 | How far the input has been read | `tape read: read_part, rest: remaining_part` |
 | How states change | `diagram definition` |
 | Which state each input leads to | `transitions definition` |
-| How the state changed on one input | `trace definition, "input"` |
+| How an automaton reads one input, step by step | `trace definition, "input"` |
 | Which state the automaton is in at one moment | `diagram definition, read: read_part, rest: remaining_part` |
 | How shifts and reduces went | `trace parse` (write the parse with `shift_reduce`) |
 | A parse tree, syntax tree, or binary tree | `tree` |
 | A stack, queue, array, or linked list | `stack` / `queue` / `array` / `list` |
 | A parse table, FIRST sets, or another table | `table` |
 | What each part of some code does | `code` |
-| Any of the above changing step by step | separate the moments with `step` |
+| Several parts changing together, moment by moment | separate the moments with `step` |
 
 "definition" is a variable that holds the result of `automaton`, and "parse" one that holds the result of `shift_reduce`.
 
@@ -32,6 +32,7 @@ You write only the DSL. Do not write SVG. parz decides colors, sizes, and positi
 - One `figure` becomes one SVG file. Use only a-z, 0-9, and hyphens in its name, and name it "subject-kind", such as `number-dfa` or `number-table`.
 - Declare every state with `state` first, then connect them with `edge`. Exactly one state is the start state.
 - Do not write the same automaton twice. Keep it in a variable and use it for the diagram, the table, and the trace.
+- Use `trace`, not `step`, to show how an automaton or a shift-reduce parse goes on. `trace` already draws every moment.
 - Wrap an item in a role to highlight it. There are only five: `current(being looked at)`, `done(already processed)`, `added(new)`, `removed(going away)`, and `error(wrong)`.
 - There is no way to set colors or coordinates. `color:` and `x:` are errors.
 - Put explanations in the article, not in the figure.

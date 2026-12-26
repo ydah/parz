@@ -18,6 +18,7 @@ module Parz
       # Puts the label of every arrow where it touches no state, no other label, and no other arrow.
       class Labels
         GAP = 5
+        APART = 8
         FRACTIONS = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].freeze
         ORDER = { loop: 0, beside: 1, on: 2 }.freeze
 
@@ -57,7 +58,11 @@ module Parz
           nil
         end
 
-        def free?(route, box, on) = (crossing(box) - (on ? [route] : [])).empty?
+        # Labels side by side read as one, so a free place also keeps its distance from the others.
+        def free?(route, box, on)
+          around = Geometry.grow(box, APART)
+          @placed.none? { Geometry.overlap?(around, it.bounds) } && (crossing(box) - (on ? [route] : [])).empty?
+        end
 
         def crossing(box)
           @lines.filter_map do |route, points, bounds|
