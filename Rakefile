@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 
 require "bundler/gem_tasks"
-require "rspec/core/rake_task"
+require "minitest/test_task"
+require "rubocop/rake_task"
 
-RSpec::Core::RakeTask.new(:spec)
+Minitest::TestTask.create do |t|
+  t.test_globs = ["test/*_test.rb"]
+end
 
-task default: :spec
+RuboCop::RakeTask.new
+
+task default: %i[test rubocop]

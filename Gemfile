@@ -2,10 +2,9 @@
 
 source "https://rubygems.org"
 
-# Specify your gem's dependencies in parz.gemspec
 gemspec
 
 gem "irb"
+gem "minitest", ">= 5.16"
 gem "rake", ">= 13.0"
-
-gem "rspec"
+gem "rubocop", ">= 1.80"
