@@ -18,6 +18,7 @@ module Parz
         BULGE = 26
         ARC_STEP = 22
         ARC_UPWARD = 18
+        ARC_SCALES = [1, 1.25, 1.5, 2, 2.5].freeze
         LANE = 30
         LANE_STEP = 26
         LOOP_HEIGHT = 40
@@ -86,7 +87,17 @@ module Parz
         def beside_columns(link, from, to)
           side = to.x <=> from.x
           dy = paired?(link) ? -8 * side : 0
-          line(link, from.side_point(side, dy), to.side_point(-side, dy))
+          start = [from.side_point(side, dy), *past_neighbors(from, side, dy)]
+          finish = [*past_neighbors(to, -side, dy), to.side_point(-side, dy)]
+          return line(link, start.first, finish.last) if start.one? && finish.one?
+
+          Route.build(link, rounded(start + finish), :beside, side)
+        end
+
+        # Where the line leaves the row of a state that is narrower than its column.
+        def past_neighbors(node, side, dy)
+          edge = @edges[column(node.state.name)]
+          [[node.x + (side * (edge + CLEARANCE)), node.y + dy]] if edge - node.half > CLEARANCE
         end
 
         # bulge is positive to the left of the direction of travel.
@@ -101,11 +112,12 @@ module Parz
           Route.build(link, [[:M, *start], [:C, *first, *second, *tip]], :beside, bulge <=> 0)
         end
 
-        # Swells to the right of the column in both directions.
+        # Swells to the right of the column in both directions, more when a long state is in the way.
         def arc(link, from, to, rows)
           upward = to.y < from.y
           bulge = Router.arc_bulge(rows, upward) + @edges[column(link.from)] - Theme::STATE_RADIUS
-          curve(link, from, to, upward ? -bulge : bulge)
+          tries = ARC_SCALES.lazy.map { curve(link, from, to, (upward ? -bulge : bulge) * it) }
+          tries.find { clear?(it) } || tries.first
         end
 
         def self_loop(link, routes)

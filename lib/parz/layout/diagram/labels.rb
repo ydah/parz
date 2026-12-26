@@ -5,8 +5,9 @@ module Parz
     class Diagram
       LABEL_HEIGHT = 16
 
-      # A placed label. behind tells whether an arrow runs under it.
-      Label = Data.define(:route, :x, :y, :behind) do
+      # A placed label. behind tells whether an arrow runs under it,
+      # and problem is :overlap, :unclear when another arrow is as close as its own, or nil.
+      Label = Data.define(:route, :x, :y, :behind, :problem) do
         def self.width(text) = TextWidth.of(text, Theme::EDGE.size) + 6
 
         def w = Label.width(route.link.label)
@@ -19,17 +20,18 @@ module Parz
       class Labels
         GAP = 5
         APART = 8
+        # Farther from other arrows than GAP, so that the nearest arrow is the label's own.
+        CLEAR = 8
+        # Half the size of the square around the tip of an arrow that stays visible.
+        TIP = 6
         FRACTIONS = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].freeze
         ORDER = { loop: 0, beside: 1, on: 2 }.freeze
 
-        attr_reader :warnings
-
         def initialize(nodes, routes)
-          @nodes = nodes.map { [it.state.label, Geometry.grow(it.bounds, 2)] }
+          @solid = nodes.map { Geometry.grow(it.bounds, 2) } + routes.map { Geometry.grow([*it.tip, *it.tip], TIP) }
           @lines = routes.map { [it, it.points, it.bounds] }
           @routes = routes
           @placed = []
-          @warnings = []
         end
 
         def call
@@ -42,24 +44,24 @@ module Parz
         def place(route)
           w = Label.width(route.link.label)
           tries = candidates(route, w)
-          open = tries.reject { |x, y| solid(Label.box(x, y, w)) }
-          free = open.select { |x, y, on| free?(route, Label.box(x, y, w), on) }
-          x, y = free.find { |x, y| apart?(Label.box(x, y, w)) } || free.first || open.first || tries.first
-          box = Label.box(x, y, w)
-          warn(route, box) if open.empty?
-          @placed << Label.new(route, x, y, crossing(box).any?)
+          open = tries.reject { |x, y| covers?(Label.box(x, y, w)) }
+          clear = open.select { |x, y, on| clear?(route, Label.box(x, y, w), on) }
+          x, y = clear.find { |x, y| apart?(Label.box(x, y, w)) } || clear.first || open.first || tries.first
+          problem = (open.empty? ? :overlap : :unclear) if clear.empty?
+          @placed << Label.new(route, x, y, crossing(Label.box(x, y, w)).any?, problem)
         end
 
-        def warn(route, box) = @warnings << "#{route.link.label} overlaps #{solid(box)}"
-
-        # What a label must never cover: a state or another label.
-        def solid(box)
-          @nodes.each { |name, other| return name if Geometry.overlap?(box, other) }
-          @placed.each { return it.route.link.label if Geometry.overlap?(box, it.bounds) }
-          nil
+        # Whether a label would hide a state, an arrowhead, or another label.
+        def covers?(box)
+          @solid.any? { Geometry.overlap?(box, it) } || @placed.any? { Geometry.overlap?(box, it.bounds) }
         end
 
-        def free?(route, box, on) = (crossing(box) - (on ? [route] : [])).empty?
+        # A label on its own arrow belongs to it at a glance. One beside it has to keep away from the others.
+        def clear?(route, box, on)
+          return (crossing(box) - [route]).empty? if on
+
+          crossing(box).empty? && (crossing(Geometry.grow(box, CLEAR)) - [route]).empty?
+        end
 
         # Labels side by side would read as one.
         def apart?(box) = @placed.none? { Geometry.overlap?(Geometry.grow(box, APART), it.bounds) }

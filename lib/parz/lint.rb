@@ -53,7 +53,7 @@ module Parz
       items = box.shapes.each_with_index.map { |shape, i| Item.new(i, shape, Area.new(*shape.bounds)) }
       texts = items.select { it.shape.is_a?(Text) }
       frames = items.select { it.shape.is_a?(Rect) && it.area != page }
-      overlaps(texts) + crossings(texts, Grid.new(frames)) + outside(texts, page) + width(box)
+      overlaps(texts) + crossings(texts, Grid.new(frames)) + unclear(texts) + outside(texts, page) + width(box)
     end
 
     def overlaps(texts)
@@ -77,6 +77,13 @@ module Parz
       first = under.map(&:order).max || 0
       frames.any? do |frame|
         frame.order >= first && frame.shape.stroke && frame.area.overlap?(text.area) && !frame.area.cover?(text.area)
+      end
+    end
+
+    def unclear(texts)
+      texts.select { it.shape.unclear }.map do |text|
+        Warning.new(:unclear_label, "#{text.text} is as close to another arrow as to its own",
+                    "shorten the labels on the arrows, or split the figure")
       end
     end
 

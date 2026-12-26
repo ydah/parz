@@ -49,7 +49,7 @@ parz build figures/lexer.rb   # write images/*.svg and print Markdown links
 | Command | What it does |
 | --- | --- |
 | `parz build FILE... [-o DIR] [--png]` | Writes the figures to `DIR` (default: `images`). Writes nothing if any file has a mistake. |
-| `parz check FILE... [--json]` | Reports mistakes, overlapping text, and figures that are too wide. |
+| `parz check FILE... [--json]` | Reports mistakes, overlapping text, unclear labels, and figures that are too wide. |
 | `parz guide` | Prints the guide to the DSL. |
 | `parz version` | Prints the version. |
 

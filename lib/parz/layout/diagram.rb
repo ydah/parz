@@ -22,7 +22,9 @@ module Parz
       START_LENGTH = 30
       INNER_RING = 4
 
-      Attempt = Data.define(:nodes, :routes, :labels, :warnings)
+      Attempt = Data.define(:nodes, :routes, :labels) do
+        def problems = labels.map(&:problem).compact
+      end
 
       def initialize(part)
         @part = part
@@ -42,8 +44,8 @@ module Parz
 
       def nodes = attempt.nodes.values
 
-      # Labels that could not be kept apart, even at the widest spacing.
-      def warnings = attempt.warnings
+      # Labels without a good place, even at the widest spacing.
+      def problems = attempt.problems
 
       # Every arrow as closely spaced points.
       def paths = attempt.routes.map { { edge: it.link.to_h, pts: dense(it.points) } }
@@ -54,17 +56,16 @@ module Parz
         @attempt ||= begin
           columns = Columns.new(@part.automaton, @links.map { [it.from, it.to] }).call
           tries = SCALES.each_with_object([]) do |scale, done|
-            done << try(columns, scale) unless done.any? { it.warnings.empty? }
+            done << try(columns, scale) unless done.any? { it.problems.empty? }
           end
-          tries.min_by.with_index { |attempt, i| [attempt.warnings.size, i] }
+          tries.min_by.with_index { |attempt, i| [attempt.problems.count(:overlap), attempt.problems.size, i] }
         end
       end
 
       def try(columns, scale)
         nodes = place(columns, scale)
         routes = Router.new(columns, nodes, @links).call
-        labels = Labels.new(nodes.values, routes)
-        Attempt.new(nodes, routes, labels.call, labels.warnings)
+        Attempt.new(nodes, routes, Labels.new(nodes.values, routes).call)
       end
 
       def place(columns, scale)
@@ -149,7 +150,7 @@ module Parz
         font = link.taken ? Theme::EDGE.with(color: Theme.role(:current).text) : Theme::EDGE
         left, top, right, bottom = label.bounds
         under = Rect.new(x: left, y: top, w: right - left, h: bottom - top, fill: Theme::BACKGROUND) if label.behind
-        [*under, Text.new(x: label.x, y: label.y, text: link.label, font:)]
+        [*under, Text.new(x: label.x, y: label.y, text: link.label, font:, unclear: label.problem == :unclear)]
       end
 
       def dense(points)

@@ -8,9 +8,9 @@ module Parz
     def bounds = [x, y, x + w, y + h]
   end
 
-  # y is the vertical center of the text.
-  Text = Data.define(:x, :y, :text, :font, :anchor) do
-    def initialize(x:, y:, text:, font:, anchor: :middle) = super
+  # y is the vertical center of the text. unclear marks a label that a reader could take for another arrow's.
+  Text = Data.define(:x, :y, :text, :font, :anchor, :unclear) do
+    def initialize(x:, y:, text:, font:, anchor: :middle, unclear: false) = super
 
     def move(dx, dy) = with(x: x + dx, y: y + dy)
 

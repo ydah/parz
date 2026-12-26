@@ -7,7 +7,7 @@ class DiagramTest < Minitest::Test
     define_method("test_#{states}_states_#{edges}_edges") do
       50.times do |seed|
         layout = layout(random_automaton(Random.new(seed), states, edges))
-        assert_empty layout.warnings, "seed=#{seed}"
+        refute_includes layout.problems, :overlap, "seed=#{seed}"
         assert_empty crossing(layout), "seed=#{seed}"
       end
     end
@@ -57,7 +57,55 @@ class DiagramTest < Minitest::Test
         8.times { |i| 8.times { |j| edge i, j, on: (i * j).to_s } }
       end
     ].map { layout(it) }
-    layouts.each { assert_empty it.warnings }
+    layouts.each { refute_includes it.problems, :overlap }
+  end
+
+  def test_the_nearest_arrow_of_a_label_is_its_own
+    layout = layout(automaton do
+      state :retrying, start: true
+      %i[connected active failed].each { state it }
+      edge :retrying, :connected, on: "ok"
+      edge :connected, :retrying, on: "reset"
+      edge :retrying, :active, on: "resume"
+      edge :active, :retrying, on: "connection lost"
+      edge :retrying, :failed, on: "give up"
+      edge :connected, :active, on: "login"
+    end)
+    texts = layout.call.shapes.grep(Parz::Text).to_h { [it.text, it] }
+    origin = layout.call.shapes.grep(Parz::Rect).find { it.h == 46 }.then { |r| [r.x, r.y] }
+    node = layout.nodes.first
+    dx = origin[0] - node.left
+    dy = origin[1] - node.top
+    layout.paths.each do |path|
+      left, top, right, bottom = texts.fetch(path[:edge][:label]).move(-dx, -dy).bounds
+      near = layout.paths.min_by do |other|
+        other[:pts].map { |x, y| Math.hypot([left - x, 0, x - right].max, [top - y, 0, y - bottom].max) }.min
+      end
+      assert_equal path[:edge], near[:edge]
+    end
+  end
+
+  def test_arrows_go_around_states_wider_than_their_neighbors
+    names = %i[a authenticated1 connecting_now b authenticated2 c d reconnecting_now e]
+    fan = automaton do
+      state :s, start: true
+      names.each { state(it) || edge(:s, it, on: "x") }
+    end
+    skip = automaton do
+      state :s, start: true
+      %i[a a_very_long_name_in_the_middle_of_the_column b].each { state(it) || edge(:s, it, on: "x") }
+      edge :a, :b, on: "skip"
+    end
+    [fan, skip].each { assert_empty crossing(layout(it)) }
+  end
+
+  def test_check_warns_when_a_label_could_belong_to_two_arrows
+    crowded = automaton do
+      state :hub, start: true
+      6.times { state it }
+      6.times { edge(:hub, it, on: "request#{it}") || edge(it, :hub, on: "done") }
+    end
+    assert_includes Parz::Lint.call(layout(crowded).call).map(&:code), :unclear_label
   end
 
   private
