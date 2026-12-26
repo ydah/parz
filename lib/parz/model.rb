@@ -121,5 +121,6 @@ module Parz
 
   # title is the step heading, or nil in a figure without steps.
   Frame = Data.define(:title, :parts)
-  Figure = Data.define(:id, :title, :frames)
+  # line is where the DSL file defines the figure.
+  Figure = Data.define(:id, :title, :frames, :line)
 end

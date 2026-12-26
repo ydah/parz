@@ -15,6 +15,7 @@ class GoldenTest < Minitest::Test
   private
 
   def compare(figure)
+    assert_empty Parz::Lint.call(Parz::Layout.call(figure)), figure.id
     svg = Parz.render(figure)
     path = File.join(__dir__, "golden/#{figure.id}.svg")
     File.write(path, svg) if ENV["UPDATE_GOLDEN"]

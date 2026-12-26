@@ -1,0 +1,108 @@
+# frozen_string_literal: true
+
+require "test_helper"
+require "stringio"
+require "tmpdir"
+
+class CliTest < Minitest::Test
+  GOOD = 'figure("good", title: "A [good] one") { tape "ab" }'
+  BAD = "figure \"bad\", title: \"t\" do\n  stack [\"a\"], color: \"red\"\nend"
+  WIDE = 'figure("wide", title: "t") { tape "a" * 40 }'
+
+  def test_build_writes_svg_files_and_prints_markdown
+    in_dir("a.rb" => GOOD) do
+      assert_equal [0, "![A \\[good\\] one](images/good.svg)\n", ""], parz("build", "a.rb")
+      assert_match(/\A<svg /, File.read("images/good.svg"))
+    end
+  end
+
+  def test_build_writes_nothing_when_there_is_a_mistake
+    in_dir("a.rb" => GOOD, "b.rb" => BAD) do
+      status, out, err = parz("build", "a.rb", "b.rb", "-o", "out")
+      assert_equal [1, ""], [status, out]
+      assert_includes err, "b.rb:2: color: is not allowed\n  Fix: "
+      refute_path_exists "out"
+    end
+  end
+
+  def test_build_rejects_a_name_used_in_two_files
+    in_dir("a.rb" => GOOD, "b.rb" => GOOD) do
+      status, _, err = parz("build", "a.rb", "b.rb")
+      assert_equal 1, status
+      assert_includes err, 'b.rb:1: figure "good" is already defined at a.rb:1'
+    end
+  end
+
+  def test_build_png
+    skip "rsvg-convert is not installed" unless system("rsvg-convert", "--version", out: File::NULL, err: File::NULL)
+
+    in_dir("a.rb" => GOOD) do
+      assert_equal [0, "![A \\[good\\] one](images/good.png)\n", ""], parz("build", "a.rb", "--png")
+      assert_equal "\x89PNG".b, File.binread("images/good.png", 4)
+    end
+  end
+
+  def test_build_png_without_rsvg_convert_keeps_the_svg_and_says_how_to_install_it
+    in_dir("a.rb" => GOOD) do
+      path = ENV.fetch("PATH")
+      ENV["PATH"] = Dir.pwd
+      status, _, err = parz("build", "a.rb", "--png")
+      assert_equal 1, status
+      assert_includes err, "librsvg"
+      assert_path_exists "images/good.svg"
+    ensure
+      ENV["PATH"] = path
+    end
+  end
+
+  def test_check
+    in_dir("good.rb" => GOOD, "bad.rb" => BAD, "wide.rb" => WIDE) do
+      assert_equal [0, "1 figure, 0 errors, 0 warnings\n", ""], parz("check", "good.rb")
+      assert_equal 1, parz("check", "bad.rb").first
+      status, out, = parz("check", "wide.rb")
+      assert_equal 1, status
+      assert_includes out, "wide.rb:1: figure wide: the figure is "
+      refute_path_exists "images"
+    end
+  end
+
+  def test_check_json
+    in_dir("bad.rb" => BAD) do
+      status, out, = parz("check", "bad.rb", "--json")
+      report = JSON.parse(out, symbolize_names: true)
+      assert_equal 1, status
+      assert_equal({ file: "bad.rb", line: 2, code: "bad_argument", message: "color: is not allowed" },
+                   report[:errors].first.except(:hint))
+      assert_equal [0, []], report.values_at(:figures, :warnings)
+    end
+  end
+
+  def test_wrong_usage_exits_with_two
+    in_dir({}) do
+      [[], ["draw"], ["check"], ["check", "no.rb"], ["build", "--color"]].each do |args|
+        status, out, err = parz(*args)
+        assert_equal [2, ""], [status, out], args.inspect
+        assert_includes err, "Usage: parz"
+      end
+    end
+  end
+
+  def test_version
+    assert_equal [0, "#{Parz::VERSION}\n", ""], parz("version")
+  end
+
+  private
+
+  def parz(*args)
+    out = StringIO.new
+    err = StringIO.new
+    [Parz::CLI.new(out:, err:).run(args), out.string, err.string]
+  end
+
+  def in_dir(files, &)
+    Dir.mktmpdir do |dir|
+      files.each { |name, source| File.write(File.join(dir, name), source) }
+      Dir.chdir(dir, &)
+    end
+  end
+end

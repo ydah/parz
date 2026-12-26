@@ -17,7 +17,9 @@ require_relative "parz/layout/code"
 require_relative "parz/layout/trace"
 require_relative "parz/layout"
 require_relative "parz/dsl"
+require_relative "parz/diagnosis"
 require_relative "parz/reader"
+require_relative "parz/lint"
 require_relative "parz/cli"
 
 module Parz

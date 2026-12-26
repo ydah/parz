@@ -2,6 +2,17 @@
 
 module Parz
   module Dsl
+    PATH = __FILE__
+
+    # Raised in a figure that uses a broken definition. The definition's own error is already reported.
+    class Skipped < StandardError; end
+
+    # Stands for the result of a definition that has a mistake.
+    BROKEN = Object.new.freeze
+
+    # The commands a DSL file can use inside a scope.
+    def self.commands(scope) = scope.public_instance_methods - Object.instance_methods - %i[finish scope]
+
     # Commands that wrap an item to highlight it.
     module Roles
       def current(value) = Marked.new(value, :current)
@@ -47,7 +58,7 @@ module Parz
       end
 
       def trace(definition, input = nil, label: nil)
-        parse = definition.is_a?(ShiftReduce)
+        parse = checked(definition).is_a?(ShiftReduce)
         if parse == !input.nil?
           raise Error.new(:bad_argument, parse ? "this trace takes no input" : "trace needs the input to read",
                           "write trace automaton, \"input\" or trace parse")
@@ -60,6 +71,7 @@ module Parz
       def tree(source, label: nil)
         raise Error.new(:bad_value, "the tree is nil", "write a node as [name, child, child]") if source.nil?
 
+        checked(source)
         add(Part::Tree.new(source.is_a?(ShiftReduce) ? source.roots : [Node.from(source)], label))
       end
 
@@ -86,8 +98,14 @@ module Parz
 
       def reading(read, rest, label) = Part::Tape.reading(Cell.list(read || []), Cell.list(rest || []), label)
 
+      def checked(definition)
+        raise Skipped if definition.equal?(BROKEN)
+
+        definition
+      end
+
       def automaton_of(value)
-        return value if value.is_a?(Automaton)
+        return value if checked(value).is_a?(Automaton)
 
         raise Error.new(:bad_value, "#{value.inspect} is not an automaton", "pass the result of automaton do ... end")
       end
@@ -349,12 +367,18 @@ module Parz
       # Evaluates in this object's singleton class, so a def in one DSL file does not leak into another.
       def scope = instance_eval { binding }
 
-      def automaton(&) = AutomatonScope.build(&)
-      def shift_reduce(tokens, &) = ShiftReduceScope.build(tokens, &)
+      def automaton(&) = @reader.define { AutomatonScope.build(&) }
+      def shift_reduce(tokens, &) = @reader.define { ShiftReduceScope.build(tokens, &) }
 
       def figure(id, title:, &)
-        @reader.figure(id) { Figure.new(id.to_s, title.to_s, FigureScope.parts("the figure", &)) }
+        @reader.figure(id) { |line| Figure.new(id.to_s, title.to_s, FigureScope.parts("the figure", &), line) }
       end
     end
+
+    # The scopes by the command that opens them.
+    SCOPES = {
+      "file" => Root, "figure" => FigureScope, "step" => StepScope, "table" => TableScope,
+      "automaton" => AutomatonScope, "shift_reduce" => ShiftReduceScope
+    }.freeze
   end
 end
