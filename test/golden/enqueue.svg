@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="328" height="84" viewBox="0 0 328 84" role="img" aria-label="After adding C">
+  <title>After adding C</title>
+  <rect x="0" y="0" width="328" height="84" fill="#FFFFFF"/>
+  <rect x="110" y="27.2" width="36" height="36" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="128" y="50.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#1F2933" text-anchor="middle">A</text>
+  <rect x="146" y="27.2" width="36" height="36" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="164" y="50.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#1F2933" text-anchor="middle">B</text>
+  <rect x="182" y="27.2" width="36" height="36" fill="#DDF5E6" stroke="#1E7D45" stroke-width="2"/>
+  <text x="200" y="50.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#14532D" text-anchor="middle">C</text>
+  <rect x="211" y="20.2" width="14" height="14" rx="7" fill="#1E7D45"/>
+  <text x="218" y="31.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">+</text>
+  <path d="M104 45.2 L85 45.2" fill="none" stroke="#5A6775" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M78 45.2 L87 41.2 L87 49.3 Z" fill="#5A6775" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="20" y="49.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" fill="#5A6775">dequeue</text>
+  <path d="M250 45.2 L231 45.2" fill="none" stroke="#5A6775" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M224 45.2 L233 41.2 L233 49.3 Z" fill="#5A6775" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="256" y="49.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" fill="#5A6775">enqueue</text>
+</svg>

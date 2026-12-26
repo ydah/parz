@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="167" height="108" viewBox="0 0 167 108" role="img" aria-label="After reading everything">
+  <title>After reading everything</title>
+  <rect x="0" y="0" width="167" height="108" fill="#FFFFFF"/>
+  <rect x="20" y="51.2" width="36" height="36" fill="#E9ECEF" stroke="#7B8794" stroke-width="1.5"/>
+  <text x="38" y="74.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#5A6775" text-anchor="middle">a</text>
+  <rect x="56" y="51.2" width="40" height="36" fill="#E9ECEF" stroke="#7B8794" stroke-width="1.5"/>
+  <text x="76" y="74.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#5A6775" text-anchor="middle">\n</text>
+  <rect x="96" y="51.2" width="40" height="36" fill="#E9ECEF" stroke="#7B8794" stroke-width="1.5"/>
+  <text x="116" y="74.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#5A6775" text-anchor="middle">\t</text>
+  <path d="M136 46.2 L131.5 36.2 L140.5 36.2 Z" fill="#1D5FBF" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="136" y="31.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#0B3D91" text-anchor="middle">end</text>
+</svg>

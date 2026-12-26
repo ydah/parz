@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="108" viewBox="0 0 112 108" role="img" aria-label="Before reading anything">
+  <title>Before reading anything</title>
+  <rect x="0" y="0" width="112" height="108" fill="#FFFFFF"/>
+  <rect x="56" y="51.2" width="36" height="36" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="74" y="74.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#1F2933" text-anchor="middle">f</text>
+  <rect x="20" y="51.2" width="36" height="36" fill="#DCEBFF" stroke="#1D5FBF" stroke-width="3"/>
+  <text x="38" y="74.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#0B3D91" text-anchor="middle">i</text>
+  <path d="M38 46.2 L33.5 36.2 L42.5 36.2 Z" fill="#1D5FBF" stroke-linejoin="round" stroke-linecap="round"/>
+  <text x="38" y="31.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#0B3D91" text-anchor="middle">next</text>
+</svg>
