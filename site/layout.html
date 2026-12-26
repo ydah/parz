@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{title}}. parz draws state diagrams, parse trees, stacks, and other explanatory figures as SVG from a short Ruby DSL.">
+  <title>{{title}} | parz</title>
+  <link rel="icon" href="{{root}}parz.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{root}}site.css">
+  <script defer src="{{root}}search.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="masthead">
+      <a class="wordmark" href="{{root}}" aria-label="parz home"><img src="{{root}}parz.svg" width="34" height="34" alt="">parz</a>
+      <nav aria-label="Project">{{nav}}</nav>
+      <button id="search" type="button" aria-label="Search documentation" aria-haspopup="dialog" hidden>Search docs <kbd>/</kbd></button>
+      <a href="{{repo}}">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="main" class="{{kind}}">{{content}}</main>
+  <footer>
+    <span>parz {{version}}</span>
+    <a href="{{repo}}/blob/main/CONTRIBUTING.md">Contribute</a>
+    <a href="{{repo}}/blob/main/LICENSE.txt">MIT license</a>
+  </footer>
+  <dialog aria-label="Search documentation">
+    <form method="dialog">
+      <input type="search" autofocus placeholder="Search documentation" aria-label="Search documentation">
+      <button>Close</button>
+    </form>
+    <div id="results" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>

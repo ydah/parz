@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="527" height="84" viewBox="0 0 527 84" role="img" aria-label="A shipped order cannot be cancelled">
+  <title>A shipped order cannot be cancelled</title>
+  <rect x="0" y="0" width="527" height="84" fill="#FFFFFF"/>
+  <rect x="20" y="27.2" width="95" height="36" rx="18" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="67.5" y="50.1" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#1F2933" text-anchor="middle">received</text>
+  <path d="M115 45.2 L129 45.2" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="129" y="27.2" width="60" height="36" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="159" y="50.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#1F2933" text-anchor="middle">ship</text>
+  <path d="M189 45.2 L208 45.2" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M215 45.2 L206 49.3 L206 41.2 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="217" y="27.2" width="86" height="36" rx="18" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="260" y="50.1" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#1F2933" text-anchor="middle">shipped</text>
+  <rect x="317" y="27.2" width="79" height="36" fill="#FDE3E1" stroke="#B42318" stroke-width="3"/>
+  <text x="356.5" y="50.8" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#7A1A12" text-anchor="middle">cancel</text>
+  <path d="M303 45.2 L317 45.2" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="389" y="20.2" width="14" height="14" rx="7" fill="#B42318"/>
+  <text x="396" y="31.4" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">!</text>
+  <text x="406" y="49.8" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="13" fill="#7A1A12">no transition</text>
+</svg>

@@ -3,6 +3,7 @@ AllCops:
   NewCops: enable
   SuggestExtensions: false
   Exclude:
+    - "examples/**/*"
     - "test/figures/**/*"
     - "vendor/**/*"
 

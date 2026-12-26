@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="631" height="76" viewBox="0 0 631 76" role="img" aria-label="An order that arrives">
+  <title>An order that arrives</title>
+  <rect x="0" y="0" width="631" height="76" fill="#FFFFFF"/>
+  <rect x="20" y="20" width="95" height="36" rx="18" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="67.5" y="42.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#1F2933" text-anchor="middle">received</text>
+  <path d="M115 38 L129 38" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="129" y="20" width="60" height="36" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="159" y="43.6" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#1F2933" text-anchor="middle">ship</text>
+  <path d="M189 38 L208 38" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M215 38 L206 42.1 L206 34 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="217" y="20" width="86" height="36" rx="18" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="260" y="42.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#1F2933" text-anchor="middle">shipped</text>
+  <path d="M303 38 L317 38" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="317" y="20" width="89" height="36" fill="#FFFFFF" stroke="#52606D" stroke-width="1.5"/>
+  <text x="361.5" y="43.6" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="16" fill="#1F2933" text-anchor="middle">deliver</text>
+  <path d="M406 38 L425 38" fill="none" stroke="#52606D" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M432 38 L423 42.1 L423 34 Z" fill="#52606D" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="434" y="20" width="103" height="36" rx="18" fill="#DDF5E6" stroke="#1E7D45" stroke-width="2"/>
+  <rect x="438" y="24" width="95" height="28" rx="14" fill="none" stroke="#1E7D45" stroke-width="1.5"/>
+  <text x="485.5" y="42.9" font-family="Menlo, 'Liberation Mono', 'DejaVu Sans Mono', Consolas, 'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', monospace" font-size="14" fill="#14532D" text-anchor="middle">delivered</text>
+  <text x="547" y="42.6" font-family="'Hiragino Sans', 'Yu Gothic', Meiryo, 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif" font-size="13" fill="#14532D">accepted</text>
+</svg>
