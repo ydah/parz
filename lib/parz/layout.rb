@@ -8,10 +8,16 @@ module Parz
       Part::Stack => Linear.method(:stack),
       Part::Queue => Linear.method(:queue),
       Part::Array => Linear.method(:array),
-      Part::List => Linear.method(:list)
+      Part::List => Linear.method(:list),
+      Part::Tree => Tree.method(:call),
+      Part::Table => Table.method(:call),
+      Part::Transitions => Table.method(:transitions),
+      Part::Code => Code.method(:call),
+      Part::Run => RunTrace.method(:call),
+      Part::Parse => ParseTrace.method(:call)
     }.freeze
     # Wide parts that get a row of their own.
-    WIDE = [Part::Tape, Part::Queue, Part::Array, Part::List].freeze
+    WIDE = [Part::Tape, Part::Queue, Part::Array, Part::List, Part::Run, Part::Parse].freeze
     LABEL_HEIGHT = 24
     HEADING_HEIGHT = 36
     FRAME_GAP = 20

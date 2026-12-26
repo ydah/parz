@@ -46,8 +46,35 @@ module Parz
         add(Part::Transitions.new(definition, current, taken, label))
       end
 
-      def trace(definition, input, label: nil)
-        add(Part::Run.new(automaton_of(definition), Cell.list(input), label))
+      def trace(definition, input = nil, label: nil)
+        parse = definition.is_a?(ShiftReduce)
+        if parse == !input.nil?
+          raise Error.new(:bad_argument, parse ? "this trace takes no input" : "trace needs the input to read",
+                          "write trace automaton, \"input\" or trace parse")
+        end
+
+        add(parse ? Part::Parse.new(definition,
+                                    label) : Part::Run.new(automaton_of(definition), Cell.list(input), label))
+      end
+
+      def tree(source, label: nil)
+        raise Error.new(:bad_value, "the tree is nil", "write a node as [name, child, child]") if source.nil?
+
+        add(Part::Tree.new(source.is_a?(ShiftReduce) ? source.roots : [Node.from(source)], label))
+      end
+
+      def table(label: nil, &)
+        header, rows = TableScope.build(&)
+        add(Part::Table.new(header, rows, label))
+      end
+
+      def code(source, at: nil, label: nil)
+        unless source.is_a?(String) && !source.strip.empty?
+          raise Error.new(:bad_value, "code cannot be #{source.inspect}", "write the source code as a string")
+        end
+
+        lines = Line.list(source)
+        add(Part::Code.new(lines, at && line_at(lines, at), label))
       end
 
       private
@@ -84,12 +111,66 @@ module Parz
                   "fix read:, or add the missing edge to the automaton")
       end
 
+      def line_at(lines, at)
+        found = lines.each_index.select { lines[it].text.include?(at) }
+        return found.first if found.one?
+
+        raise Error.new(:ambiguous_line, "at: #{at.inspect} is on #{found.size} lines",
+                        "write a string that is on exactly one line, not counting notes")
+      end
+
       def check_pointer(name, index, size)
         return if index.is_a?(Integer) && index.between?(0, size - 1)
 
         hint = size.zero? ? "an empty array cannot have pointers" : "use an integer from 0 to #{size - 1}"
         raise Error.new(:out_of_range, "index #{index.inspect} of pointer #{name} is outside the array", hint)
       end
+    end
+
+    # Inside a table block.
+    class TableScope
+      include Roles
+
+      def self.build(&block)
+        scope = new
+        scope.instance_exec(&block) if block
+        scope.finish
+      end
+
+      def initialize
+        @rows = []
+      end
+
+      def header(*names)
+        raise Error.new(:bad_value, "the table has two headers", "write header once") if @header
+
+        @header = cells(names)
+        nil
+      end
+
+      def row(*values)
+        raise Error.new(:bad_value, "row comes before header", "write header first") unless @header
+
+        unless values.size == @header.size
+          raise Error.new(:cell_count, "the row has #{values.size} cells and the header has #{@header.size}",
+                          "write nil for an empty cell")
+        end
+
+        @rows << cells(values)
+        nil
+      end
+
+      def finish
+        unless @header&.any?
+          raise Error.new(:empty, "the table has no header", "write header and row inside table do ... end")
+        end
+
+        [@header, @rows.freeze]
+      end
+
+      private
+
+      def cells(values) = values.map { Cell.from(it) unless it.nil? }
     end
 
     # Inside a step block.
@@ -187,6 +268,76 @@ module Parz
       end
     end
 
+    # Inside a shift_reduce block.
+    class ShiftReduceScope
+      def self.build(tokens, &block)
+        scope = new(Cell.list(tokens))
+        scope.instance_exec(&block) if block
+        scope.finish
+      end
+
+      def initialize(cells)
+        @moves = [Move.new("start", [], cells, false)]
+      end
+
+      def shift
+        token, *rest = current.rest
+        raise Error.new(:no_token, "there is no token left to shift", "remove this shift, or add a token") unless token
+
+        move("shift #{token.text}", [*current.stack, Node.new(token, [], true)], rest, true)
+      end
+
+      def reduce(rule)
+        left, right = parse(rule)
+        below = current.stack.size - right.size
+        top = below.negative? ? nil : current.stack.drop(below)
+        raise mismatch(rule) unless top&.map { it.cell.value } == right
+
+        children = right.empty? ? [Node.new(Cell.from("ε"), [], true)] : top
+        move("reduce #{left} → #{right.empty? ? "ε" : right.join(" ")}",
+             [*current.stack.first(below), Node.new(Cell.from(left), children, false)], current.rest, true)
+      end
+
+      def accept
+        unless current.stack.one? && current.rest.empty?
+          left = "#{current.stack.size} items on the stack and #{current.rest.size} tokens left"
+          raise Error.new(:not_accepted, "cannot accept with #{left}",
+                          "shift and reduce until one item is left on the stack")
+        end
+
+        move("accept", current.stack, [], false)
+      end
+
+      def finish = ShiftReduce.new(@moves.freeze)
+
+      private
+
+      def current = @moves.last
+
+      def move(...)
+        if current.action == "accept"
+          raise Error.new(:not_accepted, "nothing can follow accept", "make accept the last action")
+        end
+
+        @moves << Move.new(...)
+        nil
+      end
+
+      def parse(rule)
+        left, right = rule.to_s.match(/\A\s*(\S+)\s*->\s*(\S.*?)\s*\z/)&.captures
+        return [left, right == "ε" ? [] : right.split] if left
+
+        raise Error.new(:bad_rule, "#{rule.inspect} is not a rule",
+                        "write \"E -> E + E\", or \"B -> ε\" when the right side is empty")
+      end
+
+      def mismatch(rule)
+        stack = current.stack.map { it.cell.value }.join(" ")
+        Error.new(:reduce_mismatch, "the top of the stack does not match #{rule.inspect}",
+                  stack.empty? ? "the stack is empty" : "the stack is #{stack}, with the top on the right")
+      end
+    end
+
     # The top level of a DSL file.
     class Root
       include Roles
@@ -199,6 +350,7 @@ module Parz
       def scope = instance_eval { binding }
 
       def automaton(&) = AutomatonScope.build(&)
+      def shift_reduce(tokens, &) = ShiftReduceScope.build(tokens, &)
 
       def figure(id, title:, &)
         @reader.figure(id) { Figure.new(id.to_s, title.to_s, FigureScope.parts("the figure", &)) }

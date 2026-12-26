@@ -46,14 +46,50 @@ module Parz
     private_class_method :token
   end
 
+  # An inner node, or a token when token is true. A nil child is the empty side of a binary tree.
+  Node = Data.define(:cell, :children, :token) do
+    def self.from(item)
+      case item
+      when Marked
+        node = from(item.value)
+        node.with(cell: node.cell.with(role: item.role))
+      when ::Array then branch(item)
+      else new(Cell.from(item), [], true)
+      end
+    end
+
+    def self.branch(item)
+      name, *children = item
+      if name.nil? || name.is_a?(::Array)
+        raise Error.new(:bad_value, "#{item.inspect} has no node name", "write a node as [name, child, child]")
+      end
+
+      new(Cell.from(name), children.map { from(it) unless it.nil? }, false)
+    end
+    private_class_method :branch
+  end
+
+  # A line of code. The text after "←" becomes its note.
+  Line = Data.define(:text, :note) do
+    def self.list(source)
+      source.lines(chomp: true).map do |line|
+        text, note = line.gsub("\t", "  ").split("←", 2)
+        new(text.to_s.rstrip, note&.strip)
+      end
+    end
+  end
+
   module Part
     # position is the index of the next cell to read, or nil when no read position is drawn.
     Tape = Data.define(:cells, :position, :label) do
       # Marks the read part as done and the next cell as current, keeping roles the author set.
       def self.reading(read, rest, label)
-        cells = read.map { it.with(role: it.role || :done) } +
-                rest.each_with_index.map { |cell, i| i.zero? ? cell.with(role: cell.role || :current) : cell }
-        new(cells, read.size, label)
+        new(read.map { it.with(role: it.role || :done) } + mark_next(rest), read.size, label)
+      end
+
+      def self.mark_next(rest)
+        first, *others = rest
+        first ? [first.with(role: first.role || :current), *others] : []
       end
     end
     Stack = Data.define(:cells, :label)
@@ -67,9 +103,17 @@ module Parz
     Transitions = Data.define(:automaton, :current, :taken, :label)
     Run = Data.define(:automaton, :cells, :label)
 
+    Parse = Data.define(:parse, :label)
+    Tree = Data.define(:roots, :label)
+    # header and rows hold cells. An empty cell is nil.
+    Table = Data.define(:header, :rows, :label)
+    # current is the index of the highlighted line.
+    Code = Data.define(:lines, :current, :label)
+
     NAMES = {
       Tape => "Input", Stack => "Stack", Queue => "Queue", Array => "Array", List => "Linked list",
-      Diagram => "State diagram", Transitions => "Transition table", Run => "Trace"
+      Diagram => "State diagram", Transitions => "Transition table", Run => "Trace",
+      Parse => "Trace", Tree => "Tree", Table => "Table", Code => "Code"
     }.freeze
 
     def self.name_of(part) = part.label || NAMES.fetch(part.class)
