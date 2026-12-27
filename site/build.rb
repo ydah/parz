@@ -28,7 +28,7 @@ module Site
   def build(out)
     out = Pathname(out)
     FileUtils.mkdir_p(%w[docs reference examples].map { out.join(it) })
-    FileUtils.cp(ROOT.join("site/public").children + [ROOT.join("docs/images/parz.svg")], out)
+    FileUtils.cp(ROOT.join("site/public").children + ROOT.glob("docs/images/parz{,-wordmark}.svg"), out)
     pages = PAGES.keys.to_h { [it, markdown(ROOT.join("docs/#{it}.md"))] }
     pages.each { |name, html| out.join("docs/#{name}.html").write(document(name, html)) }
     FileUtils.cp(out.join("docs/tutorial.html"), out.join("docs/index.html"))

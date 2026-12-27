@@ -1,6 +1,5 @@
 <h1 align="center">
-  <a href="https://ydah.github.io/parz/"><img src="docs/images/parz.svg" width="112" alt="parz logo"></a><br>
-  parz
+  <a href="https://ydah.github.io/parz/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/parz-wordmark-dark.svg"><img src="docs/images/parz-wordmark.svg" width="260" alt="parz"></picture></a>
 </h1>
 
 <p align="center">

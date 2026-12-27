@@ -1,7 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="parz">
-  <title>parz</title>
-  <path d="M1 20 L8 20" fill="none" stroke="#1D5FBF" stroke-width="3"/>
-  <path d="M13 20 L6 15 L6 25 Z" fill="#1D5FBF"/>
-  <circle cx="26" cy="20" r="12" fill="#DCEBFF" stroke="#1D5FBF" stroke-width="3"/>
-  <circle cx="26" cy="20" r="6.5" fill="none" stroke="#1D5FBF" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="parz">
+  <defs><linearGradient id="p" gradientUnits="userSpaceOnUse" x1="12" y1="4" x2="54" y2="60"><stop stop-color="#4C8DF0"/><stop offset="1" stop-color="#1D5FBF"/></linearGradient></defs>
+  <path d="M15 58V25a18.5 18.5 0 1 1 18.5 18.5" fill="none" stroke="url(#p)" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="33.5" cy="25" r="7.5" fill="#17A673"/>
 </svg>
