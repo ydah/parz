@@ -28,6 +28,8 @@ figure("parse-tree", title: "The finished tree") { tree parse }
 | `reduce "B -> ε"` | Adds the left side for a rule with an empty right side |
 | `accept` | Ends the parse. One item must be left on the stack, and no input. |
 
+You can use the arrow shown in the trace. For example, `reduce "E → E + E"` and `reduce "E -> E + E"` have the same effect.
+
 You can stop before `accept`. `trace` then shows the actions so far, and `tree` draws every tree that is on the stack.
 
 ## Show part of a parse

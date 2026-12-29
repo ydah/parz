@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `reduce` accepts the `→` arrow shown in traces. Actions after `accept` now report that the parse has ended.
 - `trace parse, steps: 4..6` shows selected actions with their original numbers. `tree parse, at: 5` draws the stack after step 5.
 - Deep trees no longer depend on Ruby's call stack. parz reports cycles in tree inputs and labels an empty parser stack.
 - `runs` compares the last states and results of several inputs in one table.

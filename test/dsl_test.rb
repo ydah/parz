@@ -221,6 +221,28 @@ class DslTest < Minitest::Test
     assert_equal %w[3 accept], Parz::Layout.call(single).shapes.grep(Parz::Text).map(&:text).grep(/\A(?:\d|accept)\z/)
   end
 
+  def test_reduce_accepts_the_arrow_shown_in_the_trace
+    result = read(<<~RUBY)
+      ascii = shift_reduce("x") { shift; reduce "B -> ε"; reduce "S -> x B"; accept }
+      arrow = shift_reduce("x") { shift; reduce "B→ε"; reduce "S → x B"; accept }
+      figure("ascii", title: "t") { trace ascii; tree ascii }
+      figure("arrow", title: "t") { trace arrow; tree arrow }
+    RUBY
+    assert_empty result.errors
+    assert_equal Parz.render(result.figures.first), Parz.render(result.figures.last)
+  end
+
+  def test_actions_after_accept_report_the_end_of_the_parse
+    errors = read(<<~RUBY).errors
+      shift_reduce("x") { shift; accept; shift }
+      shift_reduce("x") { shift; accept; reduce "S -> y" }
+      shift_reduce("x") { shift; accept; accept }
+    RUBY
+    assert_equal [1, 2, 3], errors.map(&:line)
+    assert_equal [:not_accepted], errors.map(&:code).uniq
+    errors.each { assert_includes it.hint, "last action" }
+  end
+
   def test_tree_draws_the_forest_at_a_parser_step
     result = read(<<~RUBY)
       p = shift_reduce("ab") { shift; shift; reduce "S -> a b"; accept }

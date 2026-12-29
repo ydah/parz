@@ -369,50 +369,55 @@ module Parz
       end
 
       def shift
-        token, *rest = current.rest
+        before = current
+        token, *rest = before.rest
         raise Error.new(:no_token, "there is no token left to shift", "remove this shift, or add a token") unless token
 
-        move("shift #{token.text}", [*current.stack, Node.new(token, [], true)], rest, true)
+        move("shift #{token.text}", [*before.stack, Node.new(token, [], true)], rest, true)
       end
 
       def reduce(rule)
+        before = current
         left, right = parse(rule)
-        below = current.stack.size - right.size
-        top = below.negative? ? nil : current.stack.drop(below)
+        below = before.stack.size - right.size
+        top = below.negative? ? nil : before.stack.drop(below)
         raise mismatch(rule) unless top&.map { it.cell.value } == right
 
         children = right.empty? ? [Node.new(Cell.from("ε"), [], true)] : top
         move("reduce #{left} → #{right.empty? ? "ε" : right.join(" ")}",
-             [*current.stack.first(below), Node.new(Cell.from(left), children, false)], current.rest, true)
+             [*before.stack.first(below), Node.new(Cell.from(left), children, false)], before.rest, true)
       end
 
       def accept
-        unless current.stack.one? && current.rest.empty?
-          left = "#{current.stack.size} items on the stack and #{current.rest.size} tokens left"
+        before = current
+        unless before.stack.one? && before.rest.empty?
+          left = "#{before.stack.size} items on the stack and #{before.rest.size} tokens left"
           raise Error.new(:not_accepted, "cannot accept with #{left}",
                           "shift and reduce until one item is left on the stack")
         end
 
-        move("accept", current.stack, [], false)
+        move("accept", before.stack, [], false)
       end
 
       def finish = ShiftReduce.new(@moves.freeze)
 
       private
 
-      def current = @moves.last
-
-      def move(...)
-        if current.action == "accept"
+      def current
+        if @moves.last.action == "accept"
           raise Error.new(:not_accepted, "nothing can follow accept", "make accept the last action")
         end
 
+        @moves.last
+      end
+
+      def move(...)
         @moves << Move.new(...)
         nil
       end
 
       def parse(rule)
-        left, right = rule.to_s.match(/\A\s*(\S+)\s*->\s*(\S.*?)\s*\z/)&.captures
+        left, right = rule.to_s.match(/\A\s*(\S+)\s*(?:->|→)\s*(\S.*?)\s*\z/)&.captures
         return [left, right == "ε" ? [] : right.split] if left
 
         raise Error.new(:bad_rule, "#{rule.inspect} is not a rule",

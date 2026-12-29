@@ -124,7 +124,7 @@ end
 
 Step 0 is the initial position. Each action adds one step. Use the original trace numbers for `steps:` and `at:`.
 
-For a token written as `[:NUM, "1"]`, use the kind in the rule, as in `reduce "E -> NUM"`. Write `reduce "B -> ε"` for an empty right side.
+For a token written as `[:NUM, "1"]`, use the kind in the rule, as in `reduce "E -> NUM"`. Write `reduce "B -> ε"` for an empty right side. Both `->` and `→` work in rules.
 
 ### Trees
 
