@@ -9,14 +9,14 @@ Gem::Specification.new do |spec|
   spec.email = ["t.yudai92@gmail.com"]
 
   spec.summary = "Draw state diagrams, parse trees, stacks, and other explanatory figures as SVG from a Ruby DSL"
-  spec.homepage = "https://github.com/ydah/parz"
+  spec.homepage = "https://ydah.github.io/parz/"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.4.0"
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
   spec.metadata["homepage_uri"] = spec.homepage
-  spec.metadata["documentation_uri"] = "https://ydah.github.io/parz/"
-  spec.metadata["source_code_uri"] = spec.homepage
-  spec.metadata["changelog_uri"] = "#{spec.homepage}/blob/main/CHANGELOG.md"
+  spec.metadata["documentation_uri"] = "#{spec.homepage}reference/"
+  spec.metadata["source_code_uri"] = "https://github.com/ydah/parz"
+  spec.metadata["changelog_uri"] = "#{spec.metadata["source_code_uri"]}/blob/main/CHANGELOG.md"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   # Specify which files should be added to the gem when it is released.
