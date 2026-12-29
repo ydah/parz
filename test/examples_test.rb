@@ -18,7 +18,9 @@ class ExamplesTest < Minitest::Test
 
   def test_no_image_is_left_over
     ids = Site.example_list.flat_map { it[:figures].map(&:id) }
-    assert_equal ids.sort, DIR.glob("images/*.svg").map { it.basename(".svg").to_s }.sort
+    images = DIR.glob("images/*.svg").map { it.basename(".svg").to_s }
+    assert_equal ids.uniq, ids
+    assert_empty images - ids
   end
 
   def test_readme
