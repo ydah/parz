@@ -25,6 +25,9 @@ class SvgTest < Minitest::Test
     mono = Parz::Theme::CELL.with(size: 10)
     assert_equal 20, Parz::TextWidth.of("\u{3042}\u{4E00}", mono)
     assert_equal 13, Parz::TextWidth.of("ab", mono)
+    assert_equal 7, Parz::TextWidth.of("\r\n", mono)
+    assert_equal 10, Parz::TextWidth.of("e\u0301", mono)
+    assert_equal 0, Parz::TextWidth.of(nil, mono)
   end
 
   private

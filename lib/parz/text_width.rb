@@ -13,8 +13,11 @@ module Parz
     module_function
 
     def of(text, font)
+      text = text.to_s
       proportional = font.family == Theme::SANS
-      (text.to_s.each_grapheme_cluster.sum { em(it, proportional) } * font.size).ceil
+      return (text.bytesize * ASCII * font.size).ceil if !proportional && text.ascii_only? && !text.include?("\r\n")
+
+      (text.each_grapheme_cluster.sum { em(it, proportional) } * font.size).ceil
     end
 
     def em(char, proportional)
