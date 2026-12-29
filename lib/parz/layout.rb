@@ -33,7 +33,7 @@ module Parz
       boxes = figure.frames.map { |frame| frame.parts.map { part(it, labeled) } }
       frames = figure.frames.zip(boxes, slots(figure.frames, boxes)).each_with_index.map do |(frame, row, xs), i|
         top = frame.title ? HEADING_HEIGHT : 0
-        Box.fit([*heading(frame, i), *flow(row, xs).map { it.move(0, top) }])
+        Box.fit([*heading(frame, i), *flow(row, xs, top)])
       end
       page(frames)
     end
@@ -67,9 +67,8 @@ module Parz
       end
     end
 
-    def flow(boxes, slots)
-      top = 0
-      bottom = -Theme::PART_GAP_Y
+    def flow(boxes, slots, top)
+      bottom = top - Theme::PART_GAP_Y
       boxes.zip(slots).flat_map do |box, slot|
         top = bottom + Theme::PART_GAP_Y if slot.starts_row
         bottom = [bottom, top + box.h].max

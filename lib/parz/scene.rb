@@ -46,9 +46,15 @@ module Parz
       lefts, tops, rights, bottoms = shapes.map(&:bounds).transpose
       left = lefts.min
       top = tops.min
-      new((rights.max - left).ceil, (bottoms.max - top).ceil, shapes.map { it.move(-left, -top) })
+      new((rights.max - left).ceil, (bottoms.max - top).ceil, translate(shapes, -left, -top))
     end
 
-    def move(dx, dy) = shapes.map { it.move(dx, dy) }
+    def self.translate(shapes, dx, dy)
+      return shapes.dup if dx.zero? && dy.zero?
+
+      shapes.map { it.move(dx, dy) }
+    end
+
+    def move(dx, dy) = Box.translate(shapes, dx, dy)
   end
 end
