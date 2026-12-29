@@ -121,7 +121,7 @@ See [`examples/`](examples/README.md) for complete files with their images, such
 | `tape` | Input and the read position |
 | `diagram`, `transitions`, `trace` | A state diagram, a transition table, and the states an input goes through |
 | `runs` | The last states and result for each input |
-| `shift_reduce` with `trace` or `tree` | The steps of a shift-reduce parse, and the tree it builds |
+| `shift_reduce` with `trace` or `tree` | A whole parse, [selected steps](docs/parsing.md#show-part-of-a-parse), or the trees on the stack after any action |
 | `tree` | Parse trees, syntax trees, and binary trees |
 | `stack`, `queue`, `array`, `list` | Data structures |
 | `table` | Parse tables and other tables |

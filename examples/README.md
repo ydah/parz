@@ -76,6 +76,8 @@ Only the actions are written. The stack, the remaining input, and the syntax tre
 
 ![The parse tree of 1 + 2 * 3](images/lr-tree.svg)
 
+![The multiplication reduces before the addition](images/lr-product.svg)
+
 ![Conflicts of an ambiguous grammar](images/lr-conflict.svg)
 
 ## State machine

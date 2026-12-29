@@ -54,9 +54,11 @@ figure("list", title: "Removing B") { list ["A", removed("B"), "C"] }
 
 ## tree
 
-`tree(source)`
+`tree(source, at: nil)`
 
 An array is a node, and its first element is the name of the node. Anything else is a token. Write `nil` for the empty side of a binary tree. `source` can also be the result of [`shift_reduce`](parsing.md).
+
+For a shift-reduce parse, use [`at:`](parsing.md#show-part-of-a-parse) to draw the stack at a particular step.
 
 ```ruby
 figure("tree", title: "The syntax tree of 1 + 2 * 3") { tree ["+", "1", ["*", "2", "3"]] }

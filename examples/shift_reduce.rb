@@ -24,6 +24,11 @@ end
 figure("lr-trace", title: "Parsing 1 + 2 * 3 with shift and reduce") { trace parse }
 figure("lr-tree", title: "The parse tree of 1 + 2 * 3") { tree parse }
 
+figure "lr-product", title: "The multiplication reduces before the addition" do
+  trace parse, steps: 11..13
+  tree parse, at: 12, label: "Stack after step 12"
+end
+
 # The grammar E -> E + E | E * E | NUM does not say which operator binds first.
 figure "lr-conflict", title: "Conflicts of an ambiguous grammar" do
   table do

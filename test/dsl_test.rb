@@ -204,6 +204,53 @@ class DslTest < Minitest::Test
     assert_equal([[2, :bad_value], [3, :bad_value], [4, :bad_value]], errors.map { [it.line, it.code] })
   end
 
+  def test_trace_limits_the_actions_and_keeps_the_original_step_numbers
+    result = read(<<~RUBY)
+      p = shift_reduce([[:NUM, "42"]]) { shift; reduce "E -> NUM"; accept }
+      figure("range", title: "t") { trace p, steps: 1..2 }
+      figure("exclusive", title: "t") { trace p, steps: 1...3 }
+      figure("single", title: "t") { trace p, steps: 3 }
+    RUBY
+    assert_empty result.errors
+    range, exclusive, single = result.figures
+    assert_equal Parz.render(range), Parz.render(exclusive)
+    labels = Parz::Layout.call(range).shapes.grep(Parz::Text).map(&:text)
+    assert_equal %w[1 2], labels.grep(/\A\d\z/)
+    assert_equal ["shift 42", "reduce E → NUM"], labels.grep(/\A(?:start|shift|reduce|accept)/)
+    assert_includes labels, "NUM"
+    assert_equal %w[3 accept], Parz::Layout.call(single).shapes.grep(Parz::Text).map(&:text).grep(/\A(?:\d|accept)\z/)
+  end
+
+  def test_tree_draws_the_forest_at_a_parser_step
+    result = read(<<~RUBY)
+      p = shift_reduce("ab") { shift; shift; reduce "S -> a b"; accept }
+      figure("start", title: "t") { tree p, at: 0 }
+      figure("shifted", title: "t") { tree p, at: 2 }
+      figure("final", title: "t") { tree p }
+    RUBY
+    assert_empty result.errors
+    assert_equal([[], %w[a b], ["S"]], result.figures.map { it.frames.first.parts.first.roots.map { |n| n.cell.text } })
+  end
+
+  def test_step_selection_rejects_invalid_steps_and_non_parser_inputs
+    result = read(<<~RUBY)
+      p = shift_reduce("x") { shift }
+      m = automaton { state :s, start: true }
+      figure("empty", title: "t") { trace p, steps: 1...1 }
+      figure("past", title: "t") { trace p, steps: 0..2 }
+      figure("negative", title: "t") { trace p, steps: -1 }
+      figure("open", title: "t") { trace p, steps: 1.. }
+      figure("fraction", title: "t") { trace p, steps: 0.5 }
+      figure("tree-past", title: "t") { tree p, at: 2 }
+      figure("tree-range", title: "t") { tree p, at: 0..1 }
+      figure("raw", title: "t") { tree ["x"], at: 0 }
+      figure("machine", title: "t") { trace m, "x", steps: 0 }
+    RUBY
+    assert_equal (3..11).to_a, result.errors.map(&:line)
+    assert_equal [:out_of_range] * 7, result.errors.first(7).map(&:code)
+    assert_equal %i[bad_argument bad_argument], result.errors.last(2).map(&:code)
+  end
+
   def test_a_label_is_drawn_on_one_line
     figure = read('figure("x", title: "a\\nb") { tape "x", label: "waiting\\n  for input" }').figures.first
     assert_equal ["a b", "waiting for input"], [figure.title, figure.frames.first.parts.first.label]

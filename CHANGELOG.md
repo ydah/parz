@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `trace parse, steps: 4..6` shows selected actions with their original numbers. `tree parse, at: 5` draws the stack after step 5.
+- Deep trees no longer depend on Ruby's call stack. parz reports cycles in tree inputs and labels an empty parser stack.
 - `runs` compares the last states and results of several inputs in one table.
 - State diagrams and traces reuse the automaton's index of outgoing edges.
 - Diagrams now handle an edge that refers to state `1` as `1.0`.

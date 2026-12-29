@@ -20,6 +20,7 @@ You write only the DSL. Do not write SVG. parz decides colors, sizes, and positi
 | Which inputs an automaton accepts and where it stops | `runs definition, ["", "3.", "3.14", "3x"]` |
 | Which state the automaton is in at one moment | `diagram definition, read: read_part, rest: remaining_part` |
 | How shifts and reduces went | `trace parse` (write the parse with `shift_reduce`) |
+| A few actions and the trees on the stack | `trace parse, steps: 4..6` and `tree parse, at: 5` |
 | A parse tree, syntax tree, or binary tree | `tree` |
 | A stack, queue, array, or linked list | `stack` / `queue` / `array` / `list` |
 | A parse table, FIRST sets, or another table | `table` |
@@ -115,7 +116,13 @@ end
 
 figure("lr-trace", title: "Reading 1 + 2 with shift and reduce") { trace parse }
 figure("lr-tree", title: "The finished syntax tree") { tree parse }
+figure "lr-sum", title: "Before the final reduction" do
+  trace parse, steps: 4..6
+  tree parse, at: 5, label: "Stack after step 5"
+end
 ```
+
+Step 0 is the initial position. Each action adds one step. Use the original trace numbers for `steps:` and `at:`.
 
 For a token written as `[:NUM, "1"]`, use the kind in the rule, as in `reduce "E -> NUM"`. Write `reduce "B -> ε"` for an empty right side.
 

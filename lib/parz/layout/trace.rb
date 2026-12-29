@@ -83,12 +83,14 @@ module Parz
       module_function
 
       def call(part)
-        moves = part.parse.moves
+        moves = part.parse.moves[part.steps]
         columns = columns(moves)
         xs = columns.inject([ACTION_X]) { |acc, column| acc << (acc.last + column.w) }
-        tops = moves.each_index.map { HEADER + (it * row_height(moves)) }
-        rules = tops.map { Cells.line([0, it], [xs.last, it], color: Theme::RULE, width: 1) }
-        numbers = tops.each_with_index.map { |y, i| number(i, y + PAD + (Theme::CELL_SIZE / 2)) }
+        height = row_height(part.parse.moves)
+        tops = moves.each_index.map { HEADER + (it * height) }
+        numbers = tops.map.with_index(part.steps.begin) { |y, i| number(i, y + PAD + (Theme::CELL_SIZE / 2)) }
+        left = [0, numbers.last.bounds.first].min
+        rules = tops.map { Cells.line([left, it], [xs.last, it], color: Theme::RULE, width: 1) }
         cells = columns.zip(xs).flat_map { |column, x| [column.heading(x), *place(column, x, tops)] }
         Box.fit([*rules, *numbers, *cells])
       end

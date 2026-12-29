@@ -149,7 +149,7 @@ module Parz
       end
     end
 
-    Parse = Data.define(:parse, :label)
+    Parse = Data.define(:parse, :steps, :label)
     Tree = Data.define(:roots, :label)
     # header and rows hold cells. An empty cell is nil.
     Table = Data.define(:header, :rows, :label)

@@ -59,15 +59,20 @@ module Parz
         add(Part::Transitions.new(definition, current, taken, label))
       end
 
-      def trace(definition, input = nil, label: nil)
+      def trace(definition, input = nil, steps: nil, label: nil)
         parse = checked(definition).is_a?(ShiftReduce)
         if parse == !input.nil?
           raise Error.new(:bad_argument, parse ? "this trace takes no input" : "trace needs the input to read",
                           "write trace automaton, \"input\" or trace parse")
         end
 
-        add(parse ? Part::Parse.new(definition,
-                                    label) : Part::Run.new(automaton_of(definition), Cell.list(input), label))
+        if parse
+          add(Part::Parse.new(definition, parse_steps(definition, steps), label))
+        elsif steps.nil?
+          add(Part::Run.new(automaton_of(definition), Cell.list(input), label))
+        else
+          raise Error.new(:bad_argument, "steps: needs a shift-reduce parse", "remove steps: from the automaton trace")
+        end
       end
 
       def runs(definition, inputs, label: nil)
@@ -95,11 +100,16 @@ module Parz
         end
       end
 
-      def tree(source, label: nil)
+      def tree(source, at: nil, label: nil)
         raise Error.new(:bad_value, "the tree is nil", "write a node as [name, child, child]") if source.nil?
 
-        checked(source)
-        add(Part::Tree.new(source.is_a?(ShiftReduce) ? source.roots : [Node.from(source)], label))
+        if checked(source).is_a?(ShiftReduce)
+          add(Part::Tree.new(parse_roots(source, at), label))
+        elsif at.nil?
+          add(Part::Tree.new([Node.from(source)], label))
+        else
+          raise Error.new(:bad_argument, "at: needs a shift-reduce parse", "remove at: from the tree")
+        end
       end
 
       def table(label: nil, &)
@@ -157,6 +167,27 @@ module Parz
         names = sets.last.map(&:label).join(", ")
         Error.new(:stuck, "no transition from #{names} on #{items[sets.size - 1].inspect} in read:",
                   "fix read:, or add the missing edge to the automaton")
+      end
+
+      def parse_roots(parse, at)
+        return parse.roots if at.nil?
+        return parse.moves[at].stack if at.is_a?(Integer) && at.between?(0, parse.moves.size - 1)
+
+        raise Error.new(:out_of_range, "at: cannot be #{Parz.excerpt(at)}",
+                        "use a step number from 0 to #{parse.moves.size - 1}")
+      end
+
+      def parse_steps(parse, steps)
+        return 0...parse.moves.size if steps.nil?
+
+        range = steps.is_a?(Integer) ? (steps..steps) : steps
+        if range.is_a?(Range) && range.begin.is_a?(Integer) && range.end.is_a?(Integer)
+          last = range.exclude_end? ? range.end - 1 : range.end
+          return range if range.begin >= 0 && last.between?(range.begin, parse.moves.size - 1)
+        end
+
+        raise Error.new(:out_of_range, "steps: cannot be #{Parz.excerpt(steps)}",
+                        "use a step number or a nonempty range from 0 to #{parse.moves.size - 1}")
       end
 
       def line_at(lines, at)
