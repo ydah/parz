@@ -69,24 +69,44 @@ module Parz
   # An inner node, or a token when token is true. A nil child is the empty side of a binary tree.
   Node = Data.define(:cell, :children, :token) do
     def self.from(item)
-      case item
-      when Marked
-        node = from(item.value)
-        node.with(cell: node.cell.with(role: item.role))
-      when ::Array then branch(item)
-      else new(Cell.from(item), [], true)
+      path = {}.compare_by_identity
+      stack = []
+      root = build(item, stack, path)
+      until stack.empty?
+        source, parent = stack.last
+        index = parent.children.size + 1
+        if index == source.size
+          path.delete(source)
+          stack.pop
+        else
+          child = source[index]
+          parent.children << (build(child, stack, path) unless child.nil?)
+        end
       end
+      root
     end
 
-    def self.branch(item)
-      name, *children = item
+    def self.build(item, stack, path)
+      role = item.role if item.is_a?(Marked)
+      item = item.value while item.is_a?(Marked)
+      token = !item.is_a?(::Array)
+      name = token ? item : item.first
       if name.nil? || name.is_a?(::Array)
-        raise Error.new(:bad_value, "#{item.inspect} has no node name", "write a node as [name, child, child]")
+        raise Error.new(:bad_value, "a tree node has no name", "write a node as [name, child, child]")
+      end
+      if path.key?(item)
+        raise Error.new(:bad_value, "a tree contains itself", "break the cycle by removing the link to an ancestor")
       end
 
-      new(Cell.from(name), children.map { from(it) unless it.nil? }, false)
+      cell = Cell.from(name)
+      node = new(role ? cell.with(role:) : cell, [], token)
+      unless token
+        path[item] = true
+        stack << [item, node]
+      end
+      node
     end
-    private_class_method :branch
+    private_class_method :build
   end
 
   # A line of code. The text after "←" becomes its note.

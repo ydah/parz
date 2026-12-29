@@ -45,7 +45,7 @@ class DslTest < Minitest::Test
     "a broken step title" => [:bad_value, 1, "UTF-8", 'figure("x", title: "t") { step("\\xFF") { tape "x" } }'],
     "an object as an item" => [:bad_value, 1, "a string", 'figure("x", title: "t") { stack [Object.new] }'],
     "an object as a tree" => [:bad_value, 1, "a string", 'figure("x", title: "t") { tree Object.new }'],
-    "a tree that contains itself" => [:bad_value, 2, "this line", <<~RUBY],
+    "a tree that contains itself" => [:bad_value, 2, "cycle", <<~RUBY],
       a = ["x"]
       figure("x", title: "t") { tree(a << a) }
     RUBY
@@ -207,6 +207,20 @@ class DslTest < Minitest::Test
   def test_a_label_is_drawn_on_one_line
     figure = read('figure("x", title: "a\\nb") { tape "x", label: "waiting\\n  for input" }').figures.first
     assert_equal ["a b", "waiting for input"], [figure.title, figure.frames.first.parts.first.label]
+  end
+
+  def test_deep_tree_input_can_reuse_a_branch
+    result = read(<<~RUBY)
+      branch = "leaf"
+      5000.times { branch = ["E", branch] }
+      figure("deep", title: "t") { tree ["root", current(branch), branch] }
+    RUBY
+    assert_empty result.errors, result.errors.map(&:report).join
+    left, right = result.figures.first.frames.first.parts.first.roots.first.children
+    assert_equal :current, left.cell.role
+    assert_nil right.cell.role
+    5000.times { right = right.children.first }
+    assert_equal "leaf", right.cell.text
   end
 
   def test_an_exclusive_range_shows_the_last_character_it_has
