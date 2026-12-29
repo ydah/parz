@@ -260,12 +260,14 @@ module Parz
           raise Error.new(:dup_state, "state #{name.inspect} is declared twice", "declare each state once")
         end
 
+        name = -name if name.is_a?(String)
         @states << State.new(name, label ? Parz.line(label) : Cell.visible(name), start, accept)
         nil
       end
 
       def edge(from, to, on:, label: nil)
-        [from, to].each { check_state(it) }
+        from = state_name(from)
+        to = state_name(to)
         unless Edge.valid?(on)
           raise Error.new(:bad_value, "on: cannot be #{Parz.excerpt(on)}",
                           "use a string, a range such as \"a\"..\"z\", a regexp, an array, :eps, :any, or :else")
@@ -286,8 +288,9 @@ module Parz
 
       private
 
-      def check_state(name)
-        return if @states.any? { it.name == name }
+      def state_name(name)
+        state = @states.find { it.name == name }
+        return state.name if state
 
         near = DidYouMean::SpellChecker.new(dictionary: @states.map(&:name)).correct(name).first
         raise Error.new(:unknown_state, "state #{name.inspect} is not declared",

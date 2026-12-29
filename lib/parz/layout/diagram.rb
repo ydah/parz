@@ -28,7 +28,7 @@ module Parz
 
       def initialize(part)
         @part = part
-        @states = part.automaton.states.to_h { [it.name, it] }
+        @states = part.automaton.by_name
         @links = part.automaton.edges.group_by { [it.from, it.to] }.map do |(from, to), edges|
           Link.new(from, to, edges.map(&:label).uniq.join(", "), edges.any? { part.taken.include?(it) })
         end

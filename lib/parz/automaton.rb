@@ -48,12 +48,24 @@ module Parz
 
   # Works as an NFA: the current position is a set of states, kept in the order they were declared.
   Automaton = Data.define(:states, :edges) do
+    def initialize(states:, edges:)
+      @by_name = states.to_h { [it.name, it] }.freeze
+      @outgoing = edges.group_by(&:from).transform_values!(&:freeze)
+      @outgoing.default = [].freeze
+      @outgoing.freeze
+      super
+    end
+
+    attr_reader :by_name
+
     def start = closure(states.select(&:start))
+    def find(name) = by_name[name]
+    def outgoing(state) = @outgoing[state.name]
 
     # The transitions taken from the current states on one input item.
     def moves(current, item)
       current.flat_map do |state|
-        own = outgoing(state).reject(&:eps?)
+        own = outgoing(state)
         hits = own.select { it.hit?(item) }
         hits.empty? ? own.select(&:else?) : hits
       end
@@ -69,21 +81,19 @@ module Parz
       end
     end
 
-    def find(name) = states.find { it.name == name }
-
     private
-
-    def outgoing(state) = edges.select { it.from == state.name }
 
     def closure(from)
       reached = from.uniq
       reached.each do |state|
-        outgoing(state).select(&:eps?).each do |edge|
+        outgoing(state).each do |edge|
+          next unless edge.eps?
+
           target = find(edge.to)
           reached << target unless reached.include?(target)
         end
       end
-      states & reached
+      reached.one? ? reached : states & reached
     end
   end
 end

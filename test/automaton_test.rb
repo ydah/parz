@@ -3,6 +3,33 @@
 require "test_helper"
 
 class AutomatonTest < Minitest::Test
+  def test_edges_use_the_declared_state_names
+    machine = automaton do
+      state 1, start: true
+      state 2, accept: true
+      edge 1.0, 2.0, on: "x"
+    end
+    assert_equal [[1], [2]], walk(machine, ["x"])
+    diagram = Parz::Part::Diagram.new(machine, [], [], nil, nil)
+    assert_empty Parz::Lint.call(Parz::Layout.part(diagram, false))
+  end
+
+  def test_epsilon_cycles_and_fallback_edges_keep_declaration_order
+    machine = automaton do
+      state :s, start: true
+      state :a
+      state :b
+      state :end
+      edge :s, :b, on: :eps
+      edge :b, :s, on: :eps
+      edge :s, :end, on: :else
+      edge :b, :a, on: "x"
+      edge :b, :b, on: :else
+    end
+    assert_equal [%i[s b], %i[a end]], walk(machine, %w[x y])
+    assert_equal [%i[s b], %i[s b end]], walk(machine, ["y"])
+  end
+
   def test_a_range_matches_one_character_only
     digits = automaton do
       state :a, start: true

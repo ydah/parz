@@ -60,7 +60,7 @@ module Parz
       end
 
       def targets(part, state, columns)
-        edges = part.automaton.edges.select { it.from == state.name }.group_by(&:label)
+        edges = part.automaton.outgoing(state).group_by(&:label)
         columns.map do |column|
           found = edges[column] or next
           text = found.map { part.automaton.find(it.to).label }.uniq.join(", ")
