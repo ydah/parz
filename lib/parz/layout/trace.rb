@@ -14,19 +14,12 @@ module Parz
       def call(part)
         sets = part.automaton.walk(part.cells.map(&:value))
         stuck = part.cells[sets.size - 1]
-        verdict = verdict(sets.last, stuck)
-        role = verdict == "accepted" ? :added : :error
+        verdict = Part::Run.verdict(sets.last, stuck)
         states = sets.map { [it, nil] }
-        states[-1] = [sets.last, role] unless stuck
+        states[-1] = [sets.last, verdict.role] unless stuck
         shapes, x, y = walk(part, states)
-        font = Theme::NOTE.with(color: Theme.role(role).text)
-        Box.fit([*shapes, Text.new(x: x + 10, y: y + HALF, text: verdict, font:, anchor: :start)])
-      end
-
-      def verdict(set, stuck)
-        return "no transition" if stuck
-
-        set.any?(&:accept) ? "accepted" : "rejected"
+        font = Theme::NOTE.with(color: Theme.role(verdict.role).text)
+        Box.fit([*shapes, Text.new(x: x + 10, y: y + HALF, text: verdict.value, font:, anchor: :start)])
       end
 
       # Draws "state, item, state, ..." and wraps before the pair that would pass the right edge.

@@ -34,7 +34,7 @@ parz draws the figures that articles about lexers, parsers, automata, and data s
 
 ## Features
 
-- **One definition, many figures.** An automaton gives a state diagram, a transition table, and a trace.
+- **One definition, many figures.** An automaton gives a state diagram, a transition table, a trace, and a table of results for several inputs.
 - **Steps worked out for you.** parz finds the current state, the parser stack, and the remaining input.
 - **One look.** The DSL has no way to set colors, sizes, or positions, so figures match no matter who, or which AI assistant, wrote them.
 - **Checks before you publish.** `parz check` reports mistakes with a fix, overlapping text, and unclear labels.
@@ -93,6 +93,14 @@ parz build figures/lexer.rb   # write images/*.svg and print Markdown links
 
 ![The states that the input 3.14 goes through](examples/images/lexer-trace.svg)
 
+On `main`, add this figure to compare several inputs in one table.
+
+```ruby
+figure("lexer-runs", title: "Which inputs are numbers?") { runs number, ["", "42", "3.14", "3.", "3x"] }
+```
+
+![The automaton accepts 42 and 3.14, rejects empty input and 3., and stops at x in 3x](examples/images/lexer-runs.svg)
+
 ## Gallery
 
 <table>
@@ -112,6 +120,7 @@ See [`examples/`](examples/README.md) for complete files with their images, such
 | --- | --- |
 | `tape` | Input and the read position |
 | `diagram`, `transitions`, `trace` | A state diagram, a transition table, and the states an input goes through |
+| `runs` | The last states and result for each input |
 | `shift_reduce` with `trace` or `tree` | The steps of a shift-reduce parse, and the tree it builds |
 | `tree` | Parse trees, syntax trees, and binary trees |
 | `stack`, `queue`, `array`, `list` | Data structures |

@@ -162,6 +162,48 @@ class DslTest < Minitest::Test
     end
   end
 
+  def test_runs_shows_the_last_states_and_verdict_for_each_input
+    result = read(<<~RUBY)
+      a = automaton do
+        state :s, start: true
+        state :a, label: "first", accept: true
+        state :b
+        edge :s, :b, on: "x"
+        edge :s, :a, on: "x"
+      end
+      figure("cases", title: "Inputs") { runs a, ["", "x", "xyz"] }
+    RUBY
+    assert_empty result.errors
+    table = result.figures.first.frames.first.parts.first
+    assert_equal ["Input", "Last states", "Result"], table.header.map(&:text)
+    expected = [['""', "s", "rejected"], ['"x"', "first, b", "accepted"],
+                ['"xyz"', "first, b", 'no transition on "y"']]
+    assert_equal(expected, table.rows.map { it.map(&:text) })
+    assert_equal(%i[error added error], table.rows.map { it.last.role })
+  end
+
+  def test_runs_matches_token_kinds_and_displays_the_text
+    result = read(<<~RUBY)
+      a = automaton { state :s, start: true, accept: true; edge :s, :s, on: "NUM" }
+      figure("tokens", title: "Inputs") { runs a, [[[:NUM, "42"]]], label: "Tokens" }
+    RUBY
+    assert_empty result.errors
+    table = result.figures.first.frames.first.parts.first
+    assert_equal "Tokens", table.label
+    assert_equal '["NUM 42"]', table.rows.first.first.text
+    assert_equal "accepted", table.rows.first.last.text
+  end
+
+  def test_runs_requires_a_nonempty_array_of_inputs
+    errors = read(<<~RUBY).errors
+      a = automaton { state :s, start: true }
+      figure("empty", title: "t") { runs a, [] }
+      figure("string", title: "t") { runs a, "x" }
+      figure("bad", title: "t") { runs a, [nil] }
+    RUBY
+    assert_equal([[2, :bad_value], [3, :bad_value], [4, :bad_value]], errors.map { [it.line, it.code] })
+  end
+
   def test_a_label_is_drawn_on_one_line
     figure = read('figure("x", title: "a\\nb") { tape "x", label: "waiting\\n  for input" }').figures.first
     assert_equal ["a b", "waiting for input"], [figure.title, figure.frames.first.parts.first.label]

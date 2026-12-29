@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+
 module Parz
   module Dsl
     PATH = __FILE__
@@ -66,6 +68,31 @@ module Parz
 
         add(parse ? Part::Parse.new(definition,
                                     label) : Part::Run.new(automaton_of(definition), Cell.list(input), label))
+      end
+
+      def runs(definition, inputs, label: nil)
+        machine = automaton_of(definition)
+        unless inputs.is_a?(Array) && !inputs.empty?
+          raise Error.new(:bad_value, "runs needs at least one input", 'write an array such as ["", "x", "xy"]')
+        end
+
+        table(label:) do
+          header "Input", "Last states", "Result"
+          inputs.each do |input|
+            cells = Cell.list(input)
+            sets = machine.walk(cells.map(&:value))
+            stuck = cells[sets.size - 1]
+            verdict = Part::Run.verdict(sets.last, stuck)
+            verdict = verdict.with(value: "#{verdict.value} on #{JSON.generate(stuck.value)}") if stuck
+            text = if input.is_a?(String)
+                     JSON.generate(input)
+                   else
+                     items = cells.map { JSON.generate(it.kind ? "#{it.kind} #{it.text}" : it.value) }
+                     "[#{items.join(", ")}]"
+                   end
+            row text, sets.last.map(&:label).join(", "), verdict
+          end
+        end
       end
 
       def tree(source, label: nil)

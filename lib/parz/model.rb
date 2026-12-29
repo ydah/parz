@@ -121,7 +121,13 @@ module Parz
     # tape is nil unless the author gave a read position.
     Diagram = Data.define(:automaton, :current, :taken, :tape, :label)
     Transitions = Data.define(:automaton, :current, :taken, :label)
-    Run = Data.define(:automaton, :cells, :label)
+    Run = Data.define(:automaton, :cells, :label) do
+      def self.verdict(set, stuck)
+        return Marked.new("no transition", :error) if stuck
+
+        set.any?(&:accept) ? Marked.new("accepted", :added) : Marked.new("rejected", :error)
+      end
+    end
 
     Parse = Data.define(:parse, :label)
     Tree = Data.define(:roots, :label)

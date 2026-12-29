@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `runs` compares the last states and results of several inputs in one table.
+- State diagrams and traces reuse the automaton's index of outgoing edges.
+- Diagrams now handle an edge that refers to state `1` as `1.0`.
+- `tape`, `diagram`, and `transitions` report an error when given `false` as a sequence.
 - `parz build --only ID` renders selected figures. Repeat `--only` to select more than one.
 - Automaton traces now wrap a token with no transition when it would run past the right edge.
 - Layout skips redundant coordinate changes and avoids copying the whole trace at each step.

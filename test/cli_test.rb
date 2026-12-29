@@ -135,6 +135,21 @@ class CliTest < Minitest::Test
     end
   end
 
+  def test_runs_keeps_non_ascii_input_in_the_c_locale
+    source = <<~RUBY
+      m = automaton { state :s, start: true }
+      figure("runs", title: "Inputs") { runs m, ["あい", ["あ"]] }
+    RUBY
+    in_dir("a.rb" => source) do
+      exe = File.expand_path("../exe/parz", __dir__)
+      assert system({ "LC_ALL" => "C" }, RbConfig.ruby, "-I#{File.expand_path("../lib", __dir__)}", exe,
+                    "build", "a.rb", out: File::NULL)
+      svg = File.read("images/runs.svg", encoding: "UTF-8")
+      assert_includes svg, "あい"
+      assert_includes svg, "no transition on &quot;あ&quot;"
+    end
+  end
+
   def test_version
     assert_equal [0, "#{Parz::VERSION}\n", ""], parz("version")
   end

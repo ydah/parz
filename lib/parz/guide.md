@@ -17,6 +17,7 @@ You write only the DSL. Do not write SVG. parz decides colors, sizes, and positi
 | How states change | `diagram definition` |
 | Which state each input leads to | `transitions definition` |
 | How an automaton reads one input, step by step | `trace definition, "input"` |
+| Which inputs an automaton accepts and where it stops | `runs definition, ["", "3.", "3.14", "3x"]` |
 | Which state the automaton is in at one moment | `diagram definition, read: read_part, rest: remaining_part` |
 | How shifts and reduces went | `trace parse` (write the parse with `shift_reduce`) |
 | A parse tree, syntax tree, or binary tree | `tree` |
@@ -75,6 +76,7 @@ end
 figure("number-dfa", title: "A DFA that reads integers and decimals") { diagram number }
 figure("number-table", title: "Its transition table") { transitions number }
 figure("number-trace", title: "Reading 3.14") { trace number, "3.14" }
+figure("number-runs", title: "Which inputs are numbers?") { runs number, ["", "42", "3.14", "3.", "3x"] }
 figure("number-now", title: "After reading 3.") { diagram number, read: "3.", rest: "14" }
 ```
 

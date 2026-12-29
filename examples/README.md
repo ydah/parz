@@ -22,13 +22,15 @@ A stack, a queue, a linked list, and a binary search tree, with what changes hig
 
 ## Lexer
 
-One automaton for integers and decimals, drawn as a diagram, a table, and a trace. See [`lexer.rb`](lexer.rb).
+One automaton for integers and decimals. Compare several inputs, then trace one of them. See [`lexer.rb`](lexer.rb).
 
 ![A DFA for integers and decimals](images/lexer-dfa.svg)
 
 ![The transition table of the DFA](images/lexer-table.svg)
 
 ![After reading 3.](images/lexer-now.svg)
+
+![Which inputs are numbers?](images/lexer-runs.svg)
 
 ![Reading 3.14](images/lexer-trace.svg)
 

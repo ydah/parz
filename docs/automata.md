@@ -1,6 +1,6 @@
 # Automata
 
-`automaton` defines a DFA, an NFA, or a state machine. Keep the result in a variable, and pass it to [`diagram`](#diagram), [`transitions`](#transitions), and [`trace`](#trace). parz works out the current states and the transitions from the definition.
+`automaton` defines a DFA, an NFA, or a state machine. Keep the result in a variable, and pass it to [`diagram`](#diagram), [`transitions`](#transitions), [`trace`](#trace), or [`runs`](#runs). parz works out the current states and the transitions from the definition.
 
 ```ruby
 number = automaton do
@@ -91,6 +91,18 @@ figure("trace-rejected", title: "3. is not a number") { trace number, "3." }
 figure("trace-stuck", title: "No transition on x") { trace number, "3x" }
 ```
 
+## runs
+
+`runs(definition, inputs, label: nil)`
+
+Compares several inputs in one table. Pass a nonempty array of strings or event sequences. Each row starts at the start state and shows the last states reached, in declaration order. Use `""` for empty input.
+
+```ruby
+figure("number-runs", title: "Which inputs are numbers?") { runs number, ["", "42", "3.14", "3.", "3x"] }
+```
+
+The automaton accepts an input if it reads all of it and ends in at least one accepting state. It rejects `"3."` because it ends in `dot`. For `"3x"`, it stops in `int` and reports the first item with no transition, `"x"`.
+
 ## Events
 
 When the input is not characters, write the name of each event as a string, and pass an array to `trace`.
@@ -107,4 +119,7 @@ end
 
 figure("events", title: "States of an article") { diagram article }
 figure("events-trace", title: "Approved at once") { trace article, %w[submit approve] }
+figure("events-runs", title: "Which articles reach publication?") do
+  runs article, [%w[submit approve], ["submit", "send back"], ["approve"]]
+end
 ```
