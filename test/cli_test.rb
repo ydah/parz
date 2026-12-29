@@ -16,6 +16,33 @@ class CliTest < Minitest::Test
     end
   end
 
+  def test_build_only_writes_selected_figures_once_in_definition_order
+    in_dir("a.rb" => "#{WIDE}\n#{GOOD}", "b.rb" => 'figure("last", title: "Last") { tape "c" }') do
+      status, out, err = parz("build", "a.rb", "b.rb", "--only", "last", "--only", "good", "--only", "last")
+      assert_equal [0, ""], [status, err]
+      assert_equal %w[good.svg last.svg], Dir.children("images").sort
+      assert_equal "![A \\[good\\] one](images/good.svg)\n![Last](images/last.svg)\n", out
+    end
+  end
+
+  def test_build_only_reports_all_unknown_figures_before_writing
+    in_dir("a.rb" => GOOD) do
+      status, out, err = parz("build", "a.rb", "--only", "good", "--only", "x", "--only", "y", "--only", "x")
+      assert_equal [2, ""], [status, out]
+      assert_equal "parz: no such figure: x, y\n", err.lines.first
+      refute_path_exists "images"
+    end
+  end
+
+  def test_build_only_reports_mistakes_in_unselected_figures
+    in_dir("a.rb" => GOOD, "b.rb" => BAD) do
+      status, _, err = parz("build", "a.rb", "b.rb", "--only", "good")
+      assert_equal 1, status
+      assert_includes err, "b.rb:2: color: is not allowed"
+      refute_path_exists "images"
+    end
+  end
+
   def test_build_writes_nothing_when_there_is_a_mistake
     in_dir("a.rb" => GOOD, "b.rb" => BAD) do
       status, out, err = parz("build", "a.rb", "b.rb", "-o", "out")

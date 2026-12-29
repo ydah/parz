@@ -125,10 +125,12 @@ The [reference](https://ydah.github.io/parz/reference/) covers every command and
 
 | Command | What it does |
 | --- | --- |
-| `parz build FILE... [-o DIR] [--png]` | Writes the figures to `DIR` (default: `images`). Writes nothing if any file has a mistake. |
+| `parz build FILE... [-o DIR] [--png] [--only ID]` | Writes the figures to `DIR` (default: `images`). Writes nothing if any file has a mistake. |
 | `parz check FILE... [--json]` | Reports mistakes, overlapping text, unclear labels, and figures that are too wide. |
 | `parz guide` | Prints the guide to the DSL. |
 | `parz version` | Prints the version. |
+
+To rebuild just the trace from the quick start, run `parz build figures/lexer.rb --only lexer-trace`. Repeat `--only` to select more figures.
 
 The exit status is 0 for success, 1 for mistakes or for warnings from `check`, and 2 for wrong usage.
 

@@ -12,6 +12,7 @@ module Parz
       Usage: parz COMMAND
 
         build FILE... [-o DIR] [--png]  write the figures to DIR (default: images) and print Markdown links
+          --only ID                     build only this figure (repeat to select more)
         check FILE... [--json]          report errors and hard-to-read places without writing anything
         guide                           print the guide to give to an AI assistant
         version                         print the version
@@ -56,12 +57,21 @@ module Parz
 
     def build(args)
       options = { dir: "images", png: false }
+      only = []
       files = parse(args) do |o|
         o.on("-o DIR") { options[:dir] = it }
         o.on("--png") { options[:png] = true }
+        o.on("--only ID") { only << it }
       end
       figures, errors = read(files)
       return report_errors(errors) if errors.any?
+
+      unless only.empty?
+        missing = only.uniq - figures.map { |_, figure| figure.id }
+        raise UsageError, "no such figure: #{missing.join(", ")}" if missing.any?
+
+        figures.select! { |_, figure| only.include?(figure.id) }
+      end
 
       paths = write(figures, options[:dir])
       return link(figures, paths) unless options[:png]

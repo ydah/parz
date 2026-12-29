@@ -4,7 +4,7 @@
 
 ## parz build
 
-`parz build FILE... [-o DIR] [--png]`
+`parz build FILE... [-o DIR] [--png] [--only ID]`
 
 Writes one SVG file per figure and prints a Markdown link for each. If any file has a mistake, it writes nothing.
 
@@ -12,12 +12,18 @@ Writes one SVG file per figure and prints a Markdown link for each. If any file 
 | --- | --- |
 | `-o DIR` | Writes to `DIR`. The default is `images`. |
 | `--png` | Also writes PNG files at twice the size, and prints links to them. |
+| `--only ID` | Renders only the named figure. Repeat the option to select more figures. |
 
 `--png` needs `rsvg-convert`. Install it with `brew install librsvg` on macOS, or `apt install librsvg2-bin` on Debian and Ubuntu.
 
 ```sh
 parz build figures/*.rb -o public/images
+parz build figures/lexer.rb --only integer-trace
 ```
+
+Use the first argument of `figure` as the ID. The second command builds the trace from [Make a figure](tutorial.md).
+
+parz reads all input files and writes each selected figure once, in definition order. It leaves other files in the output directory untouched. If any ID is unknown, parz exits with status 2 and writes nothing.
 
 ## parz check
 

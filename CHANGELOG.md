@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `parz build --only ID` renders selected figures. Repeat `--only` to select more than one.
+- Automaton traces now wrap a token with no transition when it would run past the right edge.
+- Layout skips redundant coordinate changes and avoids copying the whole trace at each step.
+
 ## 0.1.0 (2026-12-27)
 
 First release. It needs Ruby 3.4 or later and no other gems.
