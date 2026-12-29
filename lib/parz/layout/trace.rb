@@ -18,7 +18,7 @@ module Parz
         role = verdict == "accepted" ? :added : :error
         states = sets.map { [it, nil] }
         states[-1] = [sets.last, role] unless stuck
-        shapes, x, y = walk(part, states, stuck&.with(role: :error))
+        shapes, x, y = walk(part, states)
         font = Theme::NOTE.with(color: Theme.role(role).text)
         Box.fit([*shapes, Text.new(x: x + 10, y: y + HALF, text: verdict, font:, anchor: :start)])
       end
@@ -30,30 +30,36 @@ module Parz
       end
 
       # Draws "state, item, state, ..." and wraps before the pair that would pass the right edge.
-      def walk(part, states, stuck)
+      def walk(part, states)
         row = Cells.height(part.cells) + Theme::PART_GAP_Y
         x = state_width(states.first.first)
         y = 0
         shapes = state(*states.first, 0, 0)
-        part.cells.zip(states.drop(1)).first(states.size - 1).each do |cell, (set, role)|
-          w = BEFORE + Cells.width(cell) + AFTER + state_width(set)
-          if x + w > Theme::WRAP
+        part.cells.each_with_index do |cell, i|
+          set, role = states[i + 1]
+          width = Cells.width(cell)
+          step = BEFORE + width
+          tail = set ? AFTER + state_width(set) : 0
+          if x + step + tail > Theme::WRAP
             x = 0
             y += row
           end
-          shapes += item(cell, x, y) + state(set, role, x + w - state_width(set), y)
-          x += w
+          line = Cells.line([x, y + HALF], [x + BEFORE, y + HALF])
+          unless set
+            shapes.concat(Cells.cell(cell.with(role: :error), x + BEFORE, y, width))
+            shapes << line
+            x += step
+            shapes.concat(Cells.badge(:error, x, y))
+            break
+          end
+
+          shapes << line
+          shapes.concat(Cells.cell(cell, x + BEFORE, y, width))
+          x += step
+          shapes.concat(Cells.arrow(x, x + AFTER - 2, y + HALF), state(set, role, x + AFTER, y))
+          x += tail
         end
-        return [shapes, x, y] unless stuck
-
-        shapes += item(stuck, x, y).grep_v(Path) + [Cells.line([x, y + HALF], [x + BEFORE, y + HALF])]
-        [shapes + Cells.badge(:error, x + BEFORE + Cells.width(stuck), y), x + BEFORE + Cells.width(stuck), y]
-      end
-
-      def item(cell, x, y)
-        right = x + BEFORE + Cells.width(cell)
-        [Cells.line([x, y + HALF], [x + BEFORE, y + HALF]), *Cells.cell(cell, x + BEFORE, y, Cells.width(cell)),
-         *Cells.arrow(right, right + AFTER - 2, y + HALF)]
+        [shapes, x, y]
       end
 
       def names(set) = set.map(&:label).join(", ")

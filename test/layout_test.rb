@@ -3,6 +3,22 @@
 require "test_helper"
 
 class LayoutTest < Minitest::Test
+  def test_a_trace_wraps_the_item_with_no_transition_and_stops_there
+    machine = Parz::Dsl::AutomatonScope.build do
+      state :a, start: true
+      edge :a, :a, on: "x"
+    end
+    cells = Parz::Cell.list(%w[x x x x x unexpected-long-token unused])
+    box = Parz::Layout::RunTrace.call(Parz::Part::Run.new(machine, cells, nil))
+    labels = box.shapes.grep(Parz::Text).group_by(&:text)
+
+    assert_operator box.w, :<=, Parz::Theme::MAX_WIDTH - (2 * Parz::Theme::MARGIN)
+    token = labels.fetch("unexpected-long-token").first
+    assert_operator token.y, :>, labels.fetch("x").last.y
+    assert_equal token.y, labels.fetch("no transition").first.y
+    refute labels.key?("unused")
+  end
+
   def test_the_same_part_stays_at_the_same_x_in_every_step
     figure = Parz.read(File.join(__dir__, "figures/data.rb")).figures.find { it.id == "shift-steps" }
     cells = Parz::Layout.call(figure).shapes.grep(Parz::Rect).select { [it.w, it.h] == [36, 36] }
