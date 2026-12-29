@@ -25,12 +25,12 @@ module Parz
     # Part commands. Each builds a value and appends it to @parts.
     module Parts
       def tape(items = nil, read: nil, rest: nil, label: nil)
-        if items.nil? == (read || rest).nil?
+        if items.nil? == (read.nil? && rest.nil?)
           raise Error.new(:bad_argument, "tape takes either items or read: and rest:",
                           "for example, tape read: \"let\", rest: \" x\"")
         end
 
-        add(items ? Part::Tape.new(Cell.list(items), nil, label) : reading(read, rest, label))
+        add(items.nil? ? reading(read, rest, label) : Part::Tape.new(Cell.list(items), nil, label))
       end
 
       def stack(items, label: nil) = add(Part::Stack.new(Cell.list(items), label))
@@ -96,7 +96,9 @@ module Parz
         nil
       end
 
-      def reading(read, rest, label) = Part::Tape.reading(Cell.list(read || []), Cell.list(rest || []), label)
+      def reading(read, rest, label)
+        Part::Tape.reading(read.nil? ? [] : Cell.list(read), rest.nil? ? [] : Cell.list(rest), label)
+      end
 
       def checked(definition)
         raise Skipped if definition.equal?(BROKEN)
@@ -113,7 +115,7 @@ module Parz
 
       # The states after read:, the transitions the first item of rest: takes, and the tape.
       def position(automaton, read, rest)
-        return [[], [], nil] unless read || rest
+        return [[], [], nil] if read.nil? && rest.nil?
 
         tape = reading(read, rest, nil)
         done = tape.cells.first(tape.position).map(&:value)

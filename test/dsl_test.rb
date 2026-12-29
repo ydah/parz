@@ -122,6 +122,18 @@ class DslTest < Minitest::Test
     assert_equal ["b"], result.figures.map(&:id)
   end
 
+  def test_false_is_not_an_empty_sequence
+    result = read(<<~RUBY)
+      a = automaton { state :start, start: true }
+      figure("diagram", title: "t") { diagram a, read: false }
+      figure("table", title: "t") { transitions a, read: "", rest: false }
+      figure("tape", title: "t") { tape false }
+      figure("valid", title: "t") { tape [false] }
+    RUBY
+    assert_equal([[2, :bad_value], [3, :bad_value], [4, :bad_value]], result.errors.map { [it.line, it.code] })
+    assert_equal ["valid"], result.figures.map(&:id)
+  end
+
   def test_a_broken_definition_does_not_hide_later_mistakes_or_repeat_itself
     result = read(<<~RUBY)
       a = automaton { state :a }
