@@ -93,7 +93,7 @@ parz build figures/lexer.rb   # write images/*.svg and print Markdown links
 
 ![The states that the input 3.14 goes through](examples/images/lexer-trace.svg)
 
-On `main`, add this figure to compare several inputs in one table.
+Add this figure to compare several inputs in one table.
 
 ```ruby
 figure("lexer-runs", title: "Which inputs are numbers?") { runs number, ["", "42", "3.14", "3.", "3x"] }

@@ -1,17 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2027-01-03)
 
-- `reduce` accepts the `→` arrow shown in traces. Actions after `accept` now report that the parse has ended.
-- `trace parse, steps: 4..6` shows selected actions with their original numbers. `tree parse, at: 5` draws the stack after step 5.
-- Deep trees no longer depend on Ruby's call stack. parz reports cycles in tree inputs and labels an empty parser stack.
-- Measuring ASCII text in monospaced fonts allocates fewer objects.
+### Added
+
+- `parz build --only ID` renders selected figures. Repeat `--only` to select more than one.
 - `runs` compares the last states and results of several inputs in one table.
-- State diagrams and traces reuse the automaton's index of outgoing edges.
+- `trace parse, steps: 4..6` shows selected actions with their original numbers. `tree parse, at: 5` draws the stack after step 5.
+- `reduce` accepts the `→` arrow shown in traces.
+
+### Fixed
+
+- Actions after `accept` now report that the parse has ended.
+- Deep trees no longer depend on Ruby's call stack. parz reports cycles in tree inputs and labels an empty parser stack.
 - Diagrams now handle an edge that refers to state `1` as `1.0`.
 - `tape`, `diagram`, and `transitions` report an error when given `false` as a sequence.
-- `parz build --only ID` renders selected figures. Repeat `--only` to select more than one.
 - Automaton traces now wrap a token with no transition when it would run past the right edge.
+
+### Performance
+
+- Measuring ASCII text in monospaced fonts allocates fewer objects.
+- State diagrams and traces reuse the automaton's index of outgoing edges.
 - Layout skips redundant coordinate changes and avoids copying the whole trace at each step.
 
 ## 0.1.0 (2026-12-27)
